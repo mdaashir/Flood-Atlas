@@ -1,6 +1,6 @@
-import React, { ReactNode, useState } from 'react';
+import React, { ReactNode, useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   HomeIcon, 
   MapIcon, 
@@ -33,7 +33,26 @@ const navigation: NavItem[] = [
 
 export default function MainLayout({ children }: MainLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    try {
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        setUser(JSON.parse(userData));
+      }
+    } catch (error) {
+      console.error('Error getting user data:', error);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    router.push('/login');
+  };
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-800">
@@ -90,15 +109,27 @@ export default function MainLayout({ children }: MainLayoutProps) {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    U
+                    {user?.name?.charAt(0) || 'U'}
                   </div>
                 </div>
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">User Name</p>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Command Center</p>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{user?.name || 'User Name'}</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{user?.role || 'Role'}</p>
                 </div>
               </div>
-              <ThemeToggle />
+              <div className="flex items-center space-x-2">
+                <ThemeToggle />
+                <button
+                  onClick={handleLogout}
+                  className="p-1 rounded-full text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  title="Logout"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V4a1 1 0 00-1-1H3zm7 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm1 4a1 1 0 011-1h.01a1 1 0 110 2H12a1 1 0 01-1-1z" clipRule="evenodd" />
+                    <path d="M13 7a1 1 0 100 2h3a1 1 0 100-2h-3z" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -141,15 +172,27 @@ export default function MainLayout({ children }: MainLayoutProps) {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <div className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
-                    U
+                    {user?.name?.charAt(0) || 'U'}
                   </div>
                 </div>
                 <div className="ml-3">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">User Name</p>
-                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Command Center</p>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{user?.name || 'User Name'}</p>
+                  <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{user?.role || 'Role'}</p>
                 </div>
               </div>
-              <ThemeToggle />
+              <div className="flex items-center space-x-2">
+                <ThemeToggle />
+                <button
+                  onClick={handleLogout}
+                  className="p-1 rounded-full text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                  title="Logout"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h12a1 1 0 001-1V4a1 1 0 00-1-1H3zm7 4a1 1 0 10-2 0v4a1 1 0 102 0V7zm1 4a1 1 0 011-1h.01a1 1 0 110 2H12a1 1 0 01-1-1z" clipRule="evenodd" />
+                    <path d="M13 7a1 1 0 100 2h3a1 1 0 100-2h-3z" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </div>

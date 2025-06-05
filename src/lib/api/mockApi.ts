@@ -517,4 +517,43 @@ export const mockApi = {
       setTimeout(() => resolve(mockStatsSummary), 200);
     });
   },
+
+  // Add this new method to the mockApi object
+  login: async (email: string, password: string) => {
+    // Simulate network delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    // Check credentials (for demo purposes)
+    if (email === 'admin@example.com' && password === 'password123') {
+      return {
+        _id: 'admin-user-id',
+        name: 'Admin User',
+        email: 'admin@example.com',
+        role: 'admin',
+        organization: 'Emergency Management Agency',
+        token: 'mock-jwt-token-for-admin'
+      };
+    } else if (email === 'command@example.com' && password === 'password123') {
+      return {
+        _id: 'command-user-id',
+        name: 'Command Center User',
+        email: 'command@example.com',
+        role: 'command_center',
+        organization: 'Emergency Management Agency',
+        token: 'mock-jwt-token-for-command'
+      };
+    } else if (email === 'field@example.com' && password === 'password123') {
+      return {
+        _id: 'field-user-id',
+        name: 'Field Personnel',
+        email: 'field@example.com',
+        role: 'field_personnel',
+        organization: 'Emergency Response Team',
+        token: 'mock-jwt-token-for-field'
+      };
+    }
+    
+    // Throw error for invalid credentials
+    throw new Error('Invalid email or password');
+  },
 }; 
