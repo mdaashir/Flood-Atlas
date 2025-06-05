@@ -18,33 +18,49 @@ import {
   WeatherForecast
 } from '@/types';
 
+// Helper functions to simulate API delays and failures
+const simulateDelay = (ms = 500) => new Promise(resolve => setTimeout(resolve, ms));
+const simulateRandomFailure = (failureRate = 0.05) => {
+  if (Math.random() < failureRate) {
+    throw new Error('API request failed');
+  }
+};
+
 // Mock data for development
 
 // Mock Users
 export const mockUsers: User[] = [
   {
     id: '1',
-    name: 'John Doe',
-    email: 'john.doe@emergency.gov',
-    role: UserRole.FIELD_PERSONNEL,
-    organization: 'Emergency Services',
-    phone: '555-123-4567',
+    name: 'John Smith',
+    email: 'john.smith@example.com',
+    role: UserRole.COMMAND_CENTER,
+    organization: 'Emergency Management Agency',
+    phone: '+1-555-123-4567',
   },
   {
     id: '2',
-    name: 'Jane Smith',
-    email: 'jane.smith@emergency.gov',
-    role: UserRole.COMMAND_CENTER,
-    organization: 'Emergency Management Center',
-    phone: '555-765-4321',
+    name: 'Sarah Johnson',
+    email: 'sarah.johnson@example.com',
+    role: UserRole.FIELD_PERSONNEL,
+    organization: 'Fire Department',
+    phone: '+1-555-987-6543',
   },
   {
     id: '3',
-    name: 'Robert Johnson',
-    email: 'robert.johnson@district.gov',
+    name: 'Robert Chen',
+    email: 'robert.chen@example.com',
     role: UserRole.SENIOR_OFFICIAL,
-    organization: 'District Government',
-    phone: '555-987-6543',
+    organization: 'City Council',
+    phone: '+1-555-456-7890',
+  },
+  {
+    id: '4',
+    name: 'Maria Garcia',
+    email: 'maria.garcia@example.com',
+    role: UserRole.ADMIN,
+    organization: 'IT Department',
+    phone: '+1-555-789-0123',
   },
 ];
 
@@ -52,20 +68,31 @@ export const mockUsers: User[] = [
 export const mockFloodRiskZones: FloodRiskZone[] = [
   {
     id: '1',
-    level: RiskLevel.LOW,
+    level: RiskLevel.HIGH,
     geometry: {
       type: 'Polygon',
       coordinates: [
         [
-          [-77.03, 38.91],
-          [-77.01, 38.91],
-          [-77.01, 38.89],
-          [-77.03, 38.89],
-          [-77.03, 38.91],
+          [-122.4, 37.78],
+          [-122.4, 37.8],
+          [-122.38, 37.8],
+          [-122.38, 37.78],
+          [-122.4, 37.78],
         ],
       ],
-    } as any,
-    affectedPopulation: 1200,
+    },
+    affectedPopulation: 5000,
+    criticalInfrastructure: [
+      {
+        id: '1',
+        name: 'Central Hospital',
+        type: InfrastructureType.HOSPITAL,
+        location: { lat: 37.79, lng: -122.39 },
+        status: InfrastructureStatus.OPERATIONAL,
+        capacity: 500,
+        contact: '+1-555-111-2222',
+      },
+    ],
   },
   {
     id: '2',
@@ -74,49 +101,42 @@ export const mockFloodRiskZones: FloodRiskZone[] = [
       type: 'Polygon',
       coordinates: [
         [
-          [-77.05, 38.93],
-          [-77.03, 38.93],
-          [-77.03, 38.91],
-          [-77.05, 38.91],
-          [-77.05, 38.93],
+          [-122.42, 37.75],
+          [-122.42, 37.77],
+          [-122.4, 37.77],
+          [-122.4, 37.75],
+          [-122.42, 37.75],
         ],
       ],
-    } as any,
-    affectedPopulation: 2500,
+    },
+    affectedPopulation: 3000,
   },
   {
     id: '3',
-    level: RiskLevel.HIGH,
-    geometry: {
-      type: 'Polygon',
-      coordinates: [
-        [
-          [-77.01, 38.89],
-          [-76.99, 38.89],
-          [-76.99, 38.87],
-          [-77.01, 38.87],
-          [-77.01, 38.89],
-        ],
-      ],
-    } as any,
-    affectedPopulation: 3800,
-  },
-  {
-    id: '4',
     level: RiskLevel.SEVERE,
     geometry: {
       type: 'Polygon',
       coordinates: [
         [
-          [-77.07, 38.95],
-          [-77.05, 38.95],
-          [-77.05, 38.93],
-          [-77.07, 38.93],
-          [-77.07, 38.95],
+          [-122.38, 37.73],
+          [-122.38, 37.75],
+          [-122.36, 37.75],
+          [-122.36, 37.73],
+          [-122.38, 37.73],
         ],
       ],
-    } as any,
-    affectedPopulation: 5200,
+    },
+    affectedPopulation: 8000,
+    criticalInfrastructure: [
+      {
+        id: '2',
+        name: 'South Power Plant',
+        type: InfrastructureType.POWER_PLANT,
+        location: { lat: 37.74, lng: -122.37 },
+        status: InfrastructureStatus.PARTIALLY_OPERATIONAL,
+        contact: '+1-555-333-4444',
+      },
+    ],
   },
 ];
 
@@ -124,37 +144,44 @@ export const mockFloodRiskZones: FloodRiskZone[] = [
 export const mockInfrastructure: CriticalInfrastructure[] = [
   {
     id: '1',
-    name: 'District General Hospital',
+    name: 'Central Hospital',
     type: InfrastructureType.HOSPITAL,
-    location: { lat: 38.9, lng: -77.02 },
+    location: { lat: 37.79, lng: -122.39 },
     status: InfrastructureStatus.OPERATIONAL,
     capacity: 500,
-    contact: '555-111-2222',
+    contact: '+1-555-111-2222',
   },
   {
     id: '2',
-    name: 'Central Fire Station',
-    type: InfrastructureType.FIRE_STATION,
-    location: { lat: 38.92, lng: -77.04 },
-    status: InfrastructureStatus.OPERATIONAL,
-    contact: '555-222-3333',
+    name: 'South Power Plant',
+    type: InfrastructureType.POWER_PLANT,
+    location: { lat: 37.74, lng: -122.37 },
+    status: InfrastructureStatus.PARTIALLY_OPERATIONAL,
+    contact: '+1-555-333-4444',
   },
   {
     id: '3',
-    name: 'East Bridge',
+    name: 'North Bridge',
     type: InfrastructureType.BRIDGE,
-    location: { lat: 38.88, lng: -77.0 },
-    status: InfrastructureStatus.PARTIALLY_OPERATIONAL,
-    contact: '555-333-4444',
+    location: { lat: 37.81, lng: -122.38 },
+    status: InfrastructureStatus.NON_OPERATIONAL,
+    contact: '+1-555-555-6666',
   },
   {
     id: '4',
-    name: 'North Water Treatment Plant',
+    name: 'Downtown Fire Station',
+    type: InfrastructureType.FIRE_STATION,
+    location: { lat: 37.78, lng: -122.41 },
+    status: InfrastructureStatus.OPERATIONAL,
+    contact: '+1-555-777-8888',
+  },
+  {
+    id: '5',
+    name: 'East Water Treatment Plant',
     type: InfrastructureType.WATER_TREATMENT,
-    location: { lat: 38.94, lng: -77.06 },
-    status: InfrastructureStatus.NON_OPERATIONAL,
-    capacity: 10000,
-    contact: '555-444-5555',
+    location: { lat: 37.76, lng: -122.36 },
+    status: InfrastructureStatus.OPERATIONAL,
+    contact: '+1-555-999-0000',
   },
 ];
 
@@ -162,10 +189,10 @@ export const mockInfrastructure: CriticalInfrastructure[] = [
 export const mockResources: Resource[] = [
   {
     id: '1',
-    name: 'Emergency Response Vehicle 1',
+    name: 'Rescue Boat 1',
     type: ResourceType.VEHICLE,
     quantity: 1,
-    location: { lat: 38.91, lng: -77.03 },
+    location: { lat: 37.79, lng: -122.41 },
     status: ResourceStatus.AVAILABLE,
   },
   {
@@ -173,34 +200,34 @@ export const mockResources: Resource[] = [
     name: 'Medical Team Alpha',
     type: ResourceType.PERSONNEL,
     quantity: 5,
-    location: { lat: 38.9, lng: -77.02 },
+    location: { lat: 37.78, lng: -122.42 },
     status: ResourceStatus.IN_USE,
     assignedTo: '1',
   },
   {
     id: '3',
-    name: 'Community Center Shelter',
+    name: 'Emergency Shelter - City Hall',
     type: ResourceType.SHELTER,
     quantity: 1,
-    location: { lat: 38.89, lng: -77.01 },
+    location: { lat: 37.77, lng: -122.43 },
     status: ResourceStatus.AVAILABLE,
-    assignedTo: '3',
+    capacity: 200,
   },
   {
     id: '4',
-    name: 'Emergency Food Supplies',
-    type: ResourceType.FOOD,
-    quantity: 500,
-    location: { lat: 38.92, lng: -77.04 },
-    status: ResourceStatus.RESERVED,
+    name: 'Water Pumps',
+    type: ResourceType.OTHER,
+    quantity: 10,
+    location: { lat: 37.76, lng: -122.44 },
+    status: ResourceStatus.AVAILABLE,
   },
   {
     id: '5',
-    name: 'Water Tanker',
-    type: ResourceType.WATER,
-    quantity: 1,
-    location: { lat: 38.93, lng: -77.05 },
-    status: ResourceStatus.AVAILABLE,
+    name: 'Food Supplies',
+    type: ResourceType.FOOD,
+    quantity: 500,
+    location: { lat: 37.75, lng: -122.45 },
+    status: ResourceStatus.RESERVED,
   },
 ];
 
@@ -209,11 +236,11 @@ export const mockAlerts: Alert[] = [
   {
     id: '1',
     title: 'Flash Flood Warning',
-    message: 'Flash flood warning issued for the eastern district. Expect rapid flooding of low-lying areas.',
+    message: 'Flash flood warning for downtown area. Expect rapid flooding of low-lying areas.',
     severity: AlertSeverity.CRITICAL,
     timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(), // 30 minutes ago
-    location: { lat: 38.88, lng: -77.0 },
-    affectedAreas: ['East District', 'Riverside'],
+    location: { lat: 37.78, lng: -122.41 },
+    affectedAreas: ['Downtown', 'Financial District'],
     isRead: false,
   },
   {
@@ -222,28 +249,36 @@ export const mockAlerts: Alert[] = [
     message: 'Main Street between 5th and 8th Avenue is closed due to flooding.',
     severity: AlertSeverity.WARNING,
     timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // 1 hour ago
-    location: { lat: 38.9, lng: -77.03 },
-    affectedAreas: ['Downtown', 'Central District'],
+    location: { lat: 37.77, lng: -122.42 },
+    affectedAreas: ['Downtown'],
     isRead: true,
   },
   {
     id: '3',
-    title: 'Shelter Opening',
-    message: 'New emergency shelter opening at North High School. Capacity for 200 people.',
-    severity: AlertSeverity.INFO,
+    title: 'Evacuation Order',
+    message: 'Mandatory evacuation for Riverside neighborhood. Report to nearest shelter.',
+    severity: AlertSeverity.DANGER,
     timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(), // 1.5 hours ago
-    location: { lat: 38.93, lng: -77.05 },
-    affectedAreas: ['North District'],
+    location: { lat: 37.76, lng: -122.43 },
+    affectedAreas: ['Riverside'],
     isRead: false,
   },
   {
     id: '4',
-    title: 'Dam Overflow Risk',
-    message: 'Increasing risk of overflow at Central Reservoir Dam. Evacuation may be necessary in the next 24 hours.',
-    severity: AlertSeverity.DANGER,
+    title: 'Weather Update',
+    message: 'Heavy rainfall expected to continue for next 6 hours.',
+    severity: AlertSeverity.INFO,
     timestamp: new Date(Date.now() - 1000 * 60 * 120).toISOString(), // 2 hours ago
-    location: { lat: 38.94, lng: -77.06 },
-    affectedAreas: ['North District', 'Lakeside'],
+    isRead: false,
+  },
+  {
+    id: '5',
+    title: 'Power Outage',
+    message: 'Power outage reported in Eastern District due to substation flooding.',
+    severity: AlertSeverity.WARNING,
+    timestamp: new Date(Date.now() - 1000 * 60 * 150).toISOString(), // 2.5 hours ago
+    location: { lat: 37.75, lng: -122.38 },
+    affectedAreas: ['Eastern District'],
     isRead: false,
   },
 ];
@@ -253,8 +288,8 @@ export const mockWeatherForecasts: WeatherForecast[] = [
   {
     timestamp: new Date(Date.now()).toISOString(),
     temperature: 18,
-    precipitation: 75,
-    windSpeed: 15,
+    precipitation: 15,
+    windSpeed: 20,
     windDirection: 180,
     humidity: 85,
     pressure: 1005,
@@ -262,36 +297,36 @@ export const mockWeatherForecasts: WeatherForecast[] = [
   {
     timestamp: new Date(Date.now() + 1000 * 60 * 60 * 3).toISOString(), // 3 hours from now
     temperature: 17,
-    precipitation: 80,
-    windSpeed: 18,
+    precipitation: 25,
+    windSpeed: 25,
     windDirection: 190,
     humidity: 90,
-    pressure: 1003,
+    pressure: 1000,
   },
   {
     timestamp: new Date(Date.now() + 1000 * 60 * 60 * 6).toISOString(), // 6 hours from now
     temperature: 16,
-    precipitation: 90,
-    windSpeed: 20,
+    precipitation: 30,
+    windSpeed: 30,
     windDirection: 200,
     humidity: 95,
-    pressure: 1000,
+    pressure: 995,
   },
   {
     timestamp: new Date(Date.now() + 1000 * 60 * 60 * 9).toISOString(), // 9 hours from now
     temperature: 15,
-    precipitation: 85,
-    windSpeed: 22,
+    precipitation: 20,
+    windSpeed: 25,
     windDirection: 210,
     humidity: 90,
     pressure: 998,
   },
   {
     timestamp: new Date(Date.now() + 1000 * 60 * 60 * 12).toISOString(), // 12 hours from now
-    temperature: 14,
-    precipitation: 70,
+    temperature: 16,
+    precipitation: 15,
     windSpeed: 20,
-    windDirection: 220,
+    windDirection: 200,
     humidity: 85,
     pressure: 1000,
   },
@@ -301,103 +336,102 @@ export const mockWeatherForecasts: WeatherForecast[] = [
 export const mockReports: Report[] = [
   {
     id: '1',
-    title: 'Flooding on Main Street',
-    description: 'Water level is rising rapidly on Main Street between 5th and 8th Avenue. Several cars stranded.',
-    reportType: ReportType.INCIDENT,
-    location: { lat: 38.9, lng: -77.03 },
+    title: 'Stranded Family',
+    description: 'Family of 4 stranded on roof of house at 123 Main St.',
+    reportType: ReportType.RESCUE_REQUEST,
+    location: { lat: 37.78, lng: -122.41 },
     timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(), // 45 minutes ago
-    submittedBy: '1',
+    submittedBy: '2',
     status: ReportStatus.IN_PROGRESS,
-    attachments: ['flood_main_st.jpg'],
+    attachments: ['photo1.jpg'],
   },
   {
     id: '2',
-    title: 'Bridge Structural Damage',
-    description: 'East Bridge showing signs of structural damage due to heavy water flow. Recommend immediate inspection.',
+    title: 'Bridge Damage',
+    description: 'North Bridge showing signs of structural damage due to flooding.',
     reportType: ReportType.DAMAGE,
-    location: { lat: 38.88, lng: -77.0 },
-    timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(), // 1.5 hours ago
-    submittedBy: '1',
+    location: { lat: 37.81, lng: -122.38 },
+    timestamp: new Date(Date.now() - 1000 * 60 * 120).toISOString(), // 2 hours ago
+    submittedBy: '2',
     status: ReportStatus.SUBMITTED,
-    attachments: ['bridge_damage.jpg', 'bridge_closeup.jpg'],
+    attachments: ['photo2.jpg', 'photo3.jpg'],
   },
   {
     id: '3',
-    title: 'Family Trapped in House',
-    description: 'Family of 4 trapped in house at 123 Oak Street due to rising water. Need immediate rescue.',
-    reportType: ReportType.RESCUE_REQUEST,
-    location: { lat: 38.89, lng: -77.01 },
-    timestamp: new Date(Date.now() - 1000 * 60 * 20).toISOString(), // 20 minutes ago
-    submittedBy: '2',
-    status: ReportStatus.IN_PROGRESS,
-  },
-  {
-    id: '4',
-    title: 'Additional Sandbags Needed',
-    description: 'North District needs additional sandbags to reinforce flood barriers. Current supply running low.',
-    reportType: ReportType.RESOURCE_REQUEST,
-    location: { lat: 38.93, lng: -77.05 },
+    title: 'Water Level Rising',
+    description: 'Water level at Central Park has risen 2 feet in the last hour.',
+    reportType: ReportType.SITUATION_UPDATE,
+    location: { lat: 37.77, lng: -122.42 },
     timestamp: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // 1 hour ago
     submittedBy: '2',
     status: ReportStatus.RESOLVED,
   },
   {
+    id: '4',
+    title: 'Need Water Pumps',
+    description: 'Basement flooding at 456 Oak St. Need water pumps urgently.',
+    reportType: ReportType.RESOURCE_REQUEST,
+    location: { lat: 37.76, lng: -122.43 },
+    timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(), // 1.5 hours ago
+    submittedBy: '3',
+    status: ReportStatus.IN_PROGRESS,
+  },
+  {
     id: '5',
-    title: 'Water Receding in South District',
-    description: 'Water levels beginning to recede in South District. Roads still impassable but improvement noted.',
-    reportType: ReportType.SITUATION_UPDATE,
-    location: { lat: 38.87, lng: -77.02 },
+    title: 'Gas Leak',
+    description: 'Possible gas leak at 789 Pine St. due to flood damage.',
+    reportType: ReportType.INCIDENT,
+    location: { lat: 37.75, lng: -122.44 },
     timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString(), // 30 minutes ago
-    submittedBy: '1',
-    status: ReportStatus.CLOSED,
-    attachments: ['south_district_update.jpg'],
+    submittedBy: '3',
+    status: ReportStatus.SUBMITTED,
   },
 ];
 
 // Mock Stats Summary
 export const mockStatsSummary: StatsSummary = {
-  affectedPopulation: 12700,
-  evacuees: 3200,
+  affectedPopulation: 16000,
+  evacuees: 3500,
   deployedResources: 45,
   activeAlerts: 8,
   rescueOperations: 12,
 };
 
-// Mock API service
-class MockApiService {
-  // Users
+// Mock API implementation
+export const mockApi = {
+  // User endpoints
   async getUsers(): Promise<User[]> {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(mockUsers), 300);
-    });
-  }
+    await simulateDelay();
+    simulateRandomFailure();
+    return [...mockUsers];
+  },
 
   async getUserById(id: string): Promise<User | undefined> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockUsers.find(user => user.id === id)), 300);
     });
-  }
+  },
 
   // Flood Risk Zones
   async getFloodRiskZones(): Promise<FloodRiskZone[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockFloodRiskZones), 500);
     });
-  }
+  },
 
   // Infrastructure
   async getInfrastructure(): Promise<CriticalInfrastructure[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockInfrastructure), 400);
     });
-  }
+  },
 
   // Resources
   async getResources(): Promise<Resource[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockResources), 300);
     });
-  }
+  },
 
   async updateResourceStatus(id: string, status: ResourceStatus): Promise<Resource | undefined> {
     return new Promise((resolve) => {
@@ -411,14 +445,14 @@ class MockApiService {
         }
       }, 300);
     });
-  }
+  },
 
   // Alerts
   async getAlerts(): Promise<Alert[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockAlerts), 200);
     });
-  }
+  },
 
   async markAlertAsRead(id: string): Promise<boolean> {
     return new Promise((resolve) => {
@@ -432,21 +466,21 @@ class MockApiService {
         }
       }, 200);
     });
-  }
+  },
 
   // Weather Forecasts
   async getWeatherForecasts(): Promise<WeatherForecast[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockWeatherForecasts), 400);
     });
-  }
+  },
 
   // Reports
   async getReports(): Promise<Report[]> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockReports), 300);
     });
-  }
+  },
 
   async createReport(report: Omit<Report, 'id' | 'timestamp' | 'status'>): Promise<Report> {
     return new Promise((resolve) => {
@@ -461,7 +495,7 @@ class MockApiService {
         resolve(newReport);
       }, 400);
     });
-  }
+  },
 
   async updateReportStatus(id: string, status: ReportStatus): Promise<Report | undefined> {
     return new Promise((resolve) => {
@@ -475,14 +509,12 @@ class MockApiService {
         }
       }, 300);
     });
-  }
+  },
 
   // Stats Summary
   async getStatsSummary(): Promise<StatsSummary> {
     return new Promise((resolve) => {
       setTimeout(() => resolve(mockStatsSummary), 200);
     });
-  }
-}
-
-export const mockApi = new MockApiService(); 
+  },
+}; 

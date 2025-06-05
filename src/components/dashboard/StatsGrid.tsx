@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import StatCard from './StatCard';
 import { 
@@ -23,29 +25,25 @@ export default function StatsGrid({ stats, isLoading = false }: StatsGridProps) 
       <StatCard
         title="Active Alerts"
         value={stats.activeAlerts}
-        icon={<ExclamationTriangleIcon className="h-6 w-6" />}
-        change={{ value: '12%', isPositive: false }}
+        type="activeAlerts"
         isLoading={isLoading}
       />
       <StatCard
-        title="Affected People"
+        title="Affected Population"
         value={stats.affectedPopulation}
-        icon={<UserGroupIcon className="h-6 w-6" />}
-        change={{ value: '8%', isPositive: false }}
+        type="affectedPopulation"
         isLoading={isLoading}
       />
       <StatCard
         title="Affected Buildings"
         value={stats.affectedBuildings}
-        icon={<HomeIcon className="h-6 w-6" />}
-        change={{ value: '5%', isPositive: false }}
+        type="affectedBuildings"
         isLoading={isLoading}
       />
       <StatCard
         title="Deployed Resources"
         value={stats.deployedResources}
-        icon={<TruckIcon className="h-6 w-6" />}
-        change={{ value: '22%', isPositive: true }}
+        type="deployedResources"
         isLoading={isLoading}
       />
     </div>

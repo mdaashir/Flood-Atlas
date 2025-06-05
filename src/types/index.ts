@@ -61,6 +61,7 @@ export interface Resource {
   location: Coordinates;
   status: ResourceStatus;
   assignedTo?: string;
+  capacity?: number;
 }
 
 export enum ResourceType {

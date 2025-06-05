@@ -1,67 +1,64 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-
-type Theme = 'light' | 'dark';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 interface ThemeContextType {
-  theme: Theme;
+  theme: 'light' | 'dark';
   toggleTheme: () => void;
 }
 
+// Create the context
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// Export the context
+// Export the context for use in other components
 export { ThemeContext };
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light');
-  const [mounted, setMounted] = useState(false);
+interface ThemeProviderProps {
+  children: ReactNode;
+}
 
-  // Only run on client side
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  // Check if we're on the client side before accessing localStorage
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  
+  // Initialize theme from localStorage or system preference on component mount
   useEffect(() => {
-    setMounted(true);
-    // Check if user has a theme preference in localStorage
-    const storedTheme = localStorage.getItem('theme') as Theme | null;
+    // Check if user has a saved preference
+    const savedTheme = localStorage.getItem('theme');
     
-    // Check if user has a system preference
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    // Set theme based on stored preference or system preference
-    if (storedTheme) {
-      setTheme(storedTheme);
-    } else if (prefersDark) {
-      setTheme('dark');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      setTheme(savedTheme);
+    } else {
+      // Check system preference
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(prefersDark ? 'dark' : 'light');
     }
   }, []);
-
+  
+  // Update the HTML class and localStorage when theme changes
   useEffect(() => {
-    // Only update the DOM after mounting to avoid hydration mismatch
-    if (!mounted) return;
-
-    // Update the document class when theme changes
+    const root = document.documentElement;
+    
     if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
     }
     
-    // Save theme preference to localStorage
+    // Save to localStorage
     localStorage.setItem('theme', theme);
-  }, [theme, mounted]);
-
+  }, [theme]);
+  
+  // Toggle between light and dark themes
   const toggleTheme = () => {
     setTheme(prevTheme => (prevTheme === 'light' ? 'dark' : 'light'));
   };
-
-  // Provide the value that will be given to consumers
-  const value = { theme, toggleTheme };
-
-  // Avoid rendering with incorrect theme on first render (hydration)
-  if (!mounted) {
-    return <>{children}</>;
-  }
-
+  
+  const value = {
+    theme,
+    toggleTheme
+  };
+  
   return (
     <ThemeContext.Provider value={value}>
       {children}
@@ -69,10 +66,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Custom hook to use the theme context
 export function useTheme() {
   const context = useContext(ThemeContext);
+  
   if (context === undefined) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
+  
   return context;
 } 
