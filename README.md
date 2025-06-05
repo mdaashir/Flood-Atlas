@@ -37,8 +37,11 @@ A comprehensive web-based emergency management application for flood risk assess
 - Node.js 18.0.0 or later
 - MongoDB 5.0 or later (for backend)
 - npm or yarn
+- Docker and Docker Compose (optional, for containerized setup)
 
 ### Installation
+
+#### Option 1: Standard Installation
 
 1. Clone the repository
 ```bash
@@ -84,7 +87,42 @@ cp .env.example .env.local
 
 ### Running the Application
 
-#### Option 1: Using the start script (recommended)
+#### Option 1: Using Docker (recommended)
+
+##### Production Mode
+
+```bash
+# Build and start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+```
+
+##### Development Mode
+
+```bash
+# Build and start all services in development mode
+docker-compose -f docker-compose.dev.yml up -d
+
+# View logs
+docker-compose -f docker-compose.dev.yml logs -f
+```
+
+##### Seeding the Database with Docker
+
+```bash
+# Run the seeding service
+docker-compose -f docker-compose.seed.yml up -d
+
+# View seeding logs
+docker-compose -f docker-compose.seed.yml logs -f seed
+
+# Stop and remove seeding containers when done
+docker-compose -f docker-compose.seed.yml down
+```
+
+#### Option 2: Using the start script
 
 This will start MongoDB, backend, and frontend servers together:
 
@@ -92,7 +130,7 @@ This will start MongoDB, backend, and frontend servers together:
 node start.js
 ```
 
-#### Option 2: Running services separately
+#### Option 3: Running services separately
 
 1. Start MongoDB server (if not already running)
 ```bash
@@ -119,7 +157,13 @@ yarn dev
 
 ### Seeding the Database
 
-To populate the database with sample data:
+#### Using Docker
+
+```bash
+docker-compose -f docker-compose.seed.yml up -d
+```
+
+#### Without Docker
 
 ```bash
 cd server

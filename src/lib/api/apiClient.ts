@@ -1,21 +1,21 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
-// Create an Axios instance with default config
-const apiClient: AxiosInstance = axios.create({
+// Create axios instance with base URL from environment variable
+const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor for adding auth token
+// Add request interceptor for authentication
 apiClient.interceptors.request.use(
   (config) => {
-    // Get token from localStorage if we're in the browser
+    // Get token from localStorage if in browser environment
     if (typeof window !== 'undefined') {
       const token = localStorage.getItem('token');
-      if (token && config.headers) {
-        config.headers.Authorization = `Bearer ${token}`;
+      if (token) {
+        config.headers['Authorization'] = `Bearer ${token}`;
       }
     }
     return config;
@@ -25,25 +25,19 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor for handling errors
+// Add response interceptor for error handling
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const { response } = error;
-    
-    // Handle unauthorized errors (401)
-    if (response && response.status === 401) {
-      // If we're in the browser, redirect to login
+    // Handle 401 Unauthorized errors
+    if (error.response && error.response.status === 401) {
       if (typeof window !== 'undefined') {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        // Only redirect if not already on login page
-        if (!window.location.pathname.includes('/login')) {
-          window.location.href = '/login';
-        }
+        // Redirect to login page
+        window.location.href = '/login';
       }
     }
-    
     return Promise.reject(error);
   }
 );

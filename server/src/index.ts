@@ -12,6 +12,8 @@ import weatherRoutes from './routes/weatherRoutes';
 import reportRoutes from './routes/reportRoutes';
 import statsRoutes from './routes/statsRoutes';
 import { logger } from './utils/logger';
+import helmet from 'helmet';
+import path from 'path';
 
 // Load environment variables
 dotenv.config();
@@ -19,11 +21,14 @@ dotenv.config();
 // Initialize express app
 const app = express();
 const PORT = process.env.PORT || 5000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/flood-emergency';
 
 // Middleware
 app.use(cors());
+app.use(helmet());
 app.use(express.json());
-app.use(morgan('dev'));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan('combined', { stream: { write: (message) => logger.info(message.trim()) } }));
 
 // Routes
 app.use('/api/users', userRoutes);
@@ -34,6 +39,11 @@ app.use('/api/alerts', alertRoutes);
 app.use('/api/weather', weatherRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/stats', statsRoutes);
+
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', environment: process.env.NODE_ENV });
+});
 
 // Root route
 app.get('/', (req, res) => {
@@ -51,16 +61,24 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 
 // Connect to MongoDB
 mongoose
-  .connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/flood-emergency')
+  .connect(MONGODB_URI)
   .then(() => {
     logger.info('Connected to MongoDB');
     // Start the server
     app.listen(PORT, () => {
-      logger.info(`Server running on port ${PORT}`);
+      logger.info(`Server running on port ${PORT} in ${process.env.NODE_ENV} mode`);
     });
   })
   .catch((error) => {
-    logger.error('MongoDB connection error:', error);
+    logger.error(`MongoDB connection error: ${error.message}`);
+    process.exit(1);
   });
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (err: Error) => {
+  logger.error(`Unhandled Rejection: ${err.message}`);
+  // Close server & exit process
+  process.exit(1);
+});
 
 export default app; 
