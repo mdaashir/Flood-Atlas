@@ -1,16 +1,13 @@
 import React, { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'outline';
-type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
-
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+  size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
+  icon?: ReactNode;
+  iconPosition?: 'left' | 'right';
   isLoading?: boolean;
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
 }
 
 export default function Button({
@@ -18,47 +15,39 @@ export default function Button({
   variant = 'primary',
   size = 'md',
   fullWidth = false,
+  icon,
+  iconPosition = 'left',
   isLoading = false,
-  leftIcon,
-  rightIcon,
   className = '',
   disabled,
-  ...rest
+  ...props
 }: ButtonProps) {
   const variantClasses = {
-    primary: 'bg-blue-600 hover:bg-blue-700 text-white',
-    secondary: 'bg-gray-600 hover:bg-gray-700 text-white',
-    success: 'bg-green-600 hover:bg-green-700 text-white',
-    danger: 'bg-red-600 hover:bg-red-700 text-white',
-    warning: 'bg-yellow-600 hover:bg-yellow-700 text-white',
-    info: 'bg-blue-500 hover:bg-blue-600 text-white',
-    outline: 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50',
+    primary: 'bg-blue-600 hover:bg-blue-700 text-white dark:bg-blue-700 dark:hover:bg-blue-800',
+    secondary: 'bg-gray-200 hover:bg-gray-300 text-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200',
+    success: 'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-800',
+    danger: 'bg-red-600 hover:bg-red-700 text-white dark:bg-red-700 dark:hover:bg-red-800',
+    warning: 'bg-yellow-500 hover:bg-yellow-600 text-white dark:bg-yellow-600 dark:hover:bg-yellow-700',
+    info: 'bg-cyan-500 hover:bg-cyan-600 text-white dark:bg-cyan-600 dark:hover:bg-cyan-700',
   };
 
   const sizeClasses = {
-    xs: 'px-2.5 py-1.5 text-xs',
-    sm: 'px-3 py-2 text-sm',
-    md: 'px-4 py-2 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'text-xs py-1.5 px-3',
+    md: 'text-sm py-2 px-4',
+    lg: 'text-base py-2.5 px-5',
   };
 
-  const isDisabled = disabled || isLoading;
+  const widthClass = fullWidth ? 'w-full' : '';
+  const disabledClass = disabled || isLoading ? 'opacity-50 cursor-not-allowed' : '';
 
+  // Make a clean copy of props without any custom props that might cause React warnings
+  const buttonProps = { ...props };
+  
   return (
     <button
-      type="button"
-      disabled={isDisabled}
-      className={`
-        inline-flex items-center justify-center 
-        font-medium rounded-md shadow-sm 
-        focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
-        ${variantClasses[variant]} 
-        ${sizeClasses[size]} 
-        ${fullWidth ? 'w-full' : ''} 
-        ${isDisabled ? 'opacity-60 cursor-not-allowed' : ''}
-        ${className}
-      `}
-      {...rest}
+      className={`inline-flex items-center justify-center font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors ${variantClasses[variant]} ${sizeClasses[size]} ${widthClass} ${disabledClass} ${className}`}
+      disabled={disabled || isLoading}
+      {...buttonProps}
     >
       {isLoading && (
         <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -66,9 +55,9 @@ export default function Button({
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
         </svg>
       )}
-      {!isLoading && leftIcon && <span className="mr-2">{leftIcon}</span>}
+      {icon && iconPosition === 'left' && !isLoading && <span className="mr-2">{icon}</span>}
       {children}
-      {!isLoading && rightIcon && <span className="ml-2">{rightIcon}</span>}
+      {icon && iconPosition === 'right' && <span className="ml-2">{icon}</span>}
     </button>
   );
 } 

@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { FloodRiskZone, CriticalInfrastructure, Resource, RiskLevel, Coordinates } from '@/types';
 import { getRiskColor } from '@/lib/utils/mapUtils';
+import { useTheme } from '@/lib/utils/ThemeContext';
 
 // Fix Leaflet icon issue
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -85,6 +86,36 @@ interface FloodMapProps {
   onMarkerClick?: (item: CriticalInfrastructure | Resource) => void;
 }
 
+// Component to update map tiles based on theme
+function MapThemeUpdater() {
+  const { theme } = useTheme();
+  const map = useMap();
+  
+  useEffect(() => {
+    // Find and remove all tile layers
+    map.eachLayer((layer) => {
+      if (layer instanceof L.TileLayer) {
+        map.removeLayer(layer);
+      }
+    });
+    
+    // Add the appropriate tile layer based on theme
+    if (theme === 'dark') {
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        maxZoom: 19
+      }).addTo(map);
+    } else {
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19
+      }).addTo(map);
+    }
+  }, [theme, map]);
+  
+  return null;
+}
+
 export default function FloodMap({
   floodRiskZones = [],
   infrastructure = [],
@@ -164,10 +195,7 @@ export default function FloodMap({
         zoom={zoom}
         style={{ height: '100%', width: '100%' }}
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <MapThemeUpdater />
         
         {floodRiskZones.length > 0 && (
           <GeoJSON 

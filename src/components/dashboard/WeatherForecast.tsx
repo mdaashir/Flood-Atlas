@@ -1,7 +1,7 @@
 import React from 'react';
+import Card from '../ui/Card';
 import { WeatherForecast as WeatherForecastType } from '@/types';
 import { formatDate } from '@/lib/utils/formatters';
-import Card from '../ui/Card';
 import {
   CloudIcon,
   ArrowUpIcon,
@@ -56,63 +56,46 @@ export default function WeatherForecast({ forecasts, isLoading = false }: Weathe
     return directions[Math.round(degrees / 45) % 8];
   };
 
-  return (
-    <Card title="Weather Forecast">
-      {isLoading ? (
-        <div className="animate-pulse space-y-4">
-          <div className="flex justify-between">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="flex flex-col items-center">
-                <div className="h-10 w-10 rounded-full bg-gray-200"></div>
-                <div className="h-4 w-16 bg-gray-200 rounded mt-2"></div>
-                <div className="h-4 w-12 bg-gray-200 rounded mt-2"></div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {forecasts.slice(0, 5).map((forecast, index) => (
-            <div
-              key={index}
-              className="flex flex-col items-center p-3 border border-gray-200 rounded-lg"
-            >
-              <div className="text-sm font-medium text-gray-500">
-                {index === 0
-                  ? 'Now'
-                  : new Date(forecast.timestamp).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-              </div>
-              <div className="my-2">
-                {getWeatherIcon(forecast.precipitation, forecast.temperature)}
-              </div>
-              <div className="text-xl font-semibold">{forecast.temperature}°C</div>
-              <div className="text-sm text-gray-500">
-                {getPrecipitationDescription(forecast.precipitation)}
-              </div>
-              <div className="mt-2 text-xs text-gray-500">
-                {forecast.precipitation}% precipitation
-              </div>
-              <div className="mt-1 flex items-center text-xs text-gray-500">
-                <span>{forecast.windSpeed} km/h</span>
-                <span className="mx-1">{getWindDirection(forecast.windDirection)}</span>
-              </div>
+  if (isLoading) {
+    return (
+      <Card title="Weather Forecast">
+        <div className="space-y-4">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="flex items-center justify-between">
+              <div className="w-20 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+              <div className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+              <div className="w-16 h-5 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
             </div>
           ))}
         </div>
-      )}
-      <div className="mt-4 pt-4 border-t border-gray-200">
-        <div className="flex justify-between text-sm text-gray-500">
-          <div className="flex items-center">
-            <CloudIcon className="h-4 w-4 mr-1" />
-            <span>Humidity: {forecasts[0]?.humidity || '-'}%</span>
+      </Card>
+    );
+  }
+
+  return (
+    <Card title="Weather Forecast">
+      <div className="space-y-4 divide-y divide-gray-200 dark:divide-gray-700">
+        {forecasts.map((forecast, index) => (
+          <div key={index} className={`flex items-center justify-between ${index > 0 ? 'pt-4' : ''}`}>
+            <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+              {index === 0 ? 'Today' : new Date(forecast.timestamp).toLocaleDateString('en-US', { weekday: 'short' })}
+            </span>
+            <div className="flex items-center">
+              {getWeatherIcon(forecast.precipitation, forecast.temperature)}
+            </div>
+            <div className="text-right">
+              <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{forecast.temperature}°</span>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {forecast.precipitation}% <span className="text-blue-500 dark:text-blue-400">☂</span>
+              </p>
+            </div>
           </div>
-          <div className="flex items-center">
-            <ArrowDownIcon className="h-4 w-4 mr-1" />
-            <span>Pressure: {forecasts[0]?.pressure || '-'} hPa</span>
-          </div>
+        ))}
+      </div>
+      <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
+          <span>Data from Weather Service</span>
+          <span>Updated {new Date().toLocaleTimeString()}</span>
         </div>
       </div>
     </Card>
