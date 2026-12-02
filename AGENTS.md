@@ -18,7 +18,7 @@ Work as a full-stack TypeScript engineer. Keep the distinction between sample da
 | Backend | Node.js and Express |
 | Database | MongoDB through Mongoose |
 | Authentication | JWT; enforce authorization on the server |
-| Packaging | npm; separate root and server manifests |
+| Packaging | npm; separate frontend and backend manifests |
 | Containers | Docker and Docker Compose |
 
 - Do not introduce another map renderer just because a token appears in an environment example.
@@ -84,10 +84,10 @@ Dockerfile orchestration: docker-compose*.yml at the repository root
 2. **Access:** dashboard and map use `ProtectedRoute`; alerts, resources and reports currently use `MainLayout` directly. Verify server permissions independently of page visibility.
 3. **Data selection:** `frontend/src/lib/hooks/useApi.ts` sets `USE_MOCK_API = true`. Changing the API URL does not switch hooks to live data.
 4. **Map:** `frontend/src/components/maps/FloodMap.tsx` implements the Leaflet renderer. The map page does not currently mount it; verify rendering before calling the map functional.
-5. **API coverage:** eight route groups are registered in `backend/src/index.ts`, but only the user and flood-zone router files are present. A model, client method or registered path alone does not make an endpoint usable.
-6. **Startup:** Express listens only after MongoDB connects. Missing route imports and an undeclared `helmet` dependency are separate blockers; do not diagnose every startup failure as a database issue.
+5. **API coverage:** only user and flood-zone routers are mounted in `backend/src/app.ts`. Infrastructure, resource, alert, weather, report and stats models or frontend methods do not make those routes usable; those requests currently return 404.
+6. **Startup:** `backend/src/index.ts` listens only after MongoDB connects. An in-process app test does not prove the MongoDB-backed service starts; verify startup separately when a database is available.
 7. **Seeding:** the seed Compose stack uses its own volume. Do not assume accounts or sample records exist in the development or production volume. Never reseed an existing database without approval.
-8. **Verification:** exercise a real request before describing a workflow as integrated. Record what was tested and any blocker; do not silently fall back to mock results.
+8. **Verification:** exercise a real request before describing a workflow as integrated. Record what was tested and any blocker; do not silently fall back to mock results. Unit/in-process HTTP tests do not replace a request against a running service and database.
 
 ## Config (environment file shape)
 
@@ -121,7 +121,7 @@ Keep these current as the work progresses; do not leave them for the end.
 - `docs/ARCHITECTURE.md` — update component boundaries and data flows when they change.
 - `backend/README.md` — document implemented endpoints and authentication separately from planned ones.
 - `docs/DOCKER.md` and environment examples — match actual filenames, build contexts, ports and volumes.
-- Verification notes — name the command, page or endpoint checked, data mode and result. The frontend package declares no `test` script. The production backend Dockerfile expects a backend lockfile for `npm ci`; none is present in this checkout.
+- Verification notes — name the command, page or endpoint checked, data mode and result. The frontend package declares no `test` script. The backend has its own lockfile for reproducible installs and production Docker builds.
 - **Git:** keep each change focused and route it through author review using the workflow below.
 
 ### Git workflow (every change, no exceptions)

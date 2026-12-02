@@ -81,6 +81,12 @@ yarn start
 
 ## API Documentation
 
+The running backend currently mounts only user and flood-zone route modules. The endpoint groups listed as planned below have models or frontend references but no backend route modules/controllers in this checkout; requests to those paths return 404. Do not treat these groups as implemented or operational.
+
+### Implemented routes
+
+- `GET /health` - Process health endpoint (available only after the server starts)
+
 ### Authentication
 
 - `POST /api/users/login` - Login user
@@ -103,7 +109,7 @@ yarn start
 - `PUT /api/flood-zones/:id` - Update a flood risk zone (Command Center/Admin only)
 - `DELETE /api/flood-zones/:id` - Delete a flood risk zone (Admin only)
 
-### Infrastructure
+### Planned (not currently mounted): Infrastructure
 
 - `GET /api/infrastructure` - Get all infrastructure
 - `GET /api/infrastructure/:id` - Get infrastructure by ID
@@ -112,7 +118,7 @@ yarn start
 - `PUT /api/infrastructure/:id` - Update an infrastructure (Command Center/Admin only)
 - `DELETE /api/infrastructure/:id` - Delete an infrastructure (Admin only)
 
-### Resources
+### Planned (not currently mounted): Resources
 
 - `GET /api/resources` - Get all resources
 - `GET /api/resources/:id` - Get resource by ID
@@ -122,7 +128,7 @@ yarn start
 - `PUT /api/resources/:id` - Update a resource (Command Center/Admin only)
 - `DELETE /api/resources/:id` - Delete a resource (Admin only)
 
-### Alerts
+### Planned (not currently mounted): Alerts
 
 - `GET /api/alerts` - Get all alerts
 - `GET /api/alerts/:id` - Get alert by ID
@@ -132,13 +138,13 @@ yarn start
 - `DELETE /api/alerts/:id` - Delete an alert (Admin only)
 - `PUT /api/alerts/:id/read` - Mark an alert as read
 
-### Weather Forecasts
+### Planned (not currently mounted): Weather Forecasts
 
 - `GET /api/weather` - Get all weather forecasts
 - `GET /api/weather/latest` - Get latest weather forecast
 - `POST /api/weather` - Create a new weather forecast (Command Center/Admin only)
 
-### Reports
+### Planned (not currently mounted): Reports
 
 - `GET /api/reports` - Get all reports
 - `GET /api/reports/:id` - Get report by ID
@@ -149,7 +155,7 @@ yarn start
 - `DELETE /api/reports/:id` - Delete a report (Admin only)
 - `PUT /api/reports/:id/status` - Update report status (Command Center/Admin only)
 
-### Statistics
+### Planned (not currently mounted): Statistics
 
 - `GET /api/stats` - Get current statistics
 - `GET /api/stats/history` - Get historical statistics
