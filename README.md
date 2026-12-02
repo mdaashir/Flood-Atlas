@@ -83,6 +83,7 @@ For the frontend (copy `frontend/frontend.env.example` to `frontend/.env.local`)
 ```bash
 cp frontend/frontend.env.example frontend/.env.local
 # Edit frontend/.env.local with your configuration
+# Set NEXT_PUBLIC_USE_MOCK_API=true to run with sample mock data without backend services
 ```
 
 ### Running the Application

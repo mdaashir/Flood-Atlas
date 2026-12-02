@@ -12,6 +12,7 @@ import {
   XMarkIcon
 } from '@heroicons/react/24/outline';
 import ThemeToggle from '../ui/ThemeToggle';
+import DataModeNotice from './DataModeNotice';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -211,6 +212,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
           </button>
         </div>
         <main className="flex-1">
+          <DataModeNotice />
           <div className="py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
               {children}

@@ -2,8 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { get, post, put, del } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
-// Set this to false to use the real API, true to use mock data
-const USE_MOCK_API = true;
+import { USE_MOCK_API } from '../utils/dataMode';
 
 interface ApiState<T> {
   data: T | null;
