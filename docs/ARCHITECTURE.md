@@ -144,4 +144,4 @@ Potential future enhancements to the system include:
 - **Mobile Application**: Native mobile applications for field personnel
 - **Offline Support**: Offline data access and synchronization
 - **AI/ML Integration**: Predictive analytics for flood risk assessment
-- **IoT Integration**: Integration with IoT sensors for real-time data collection 
+- **IoT Integration**: Integration with IoT sensors for real-time data collection

@@ -36,8 +36,8 @@ Cut from P3 first. Do not trade data provenance or access control for presentati
 
 Read the matching material before editing:
 
-- Product and architecture: `README.md`, `ARCHITECTURE.md`, `server/README.md`.
-- Containers: `DOCKER.md`, then the Compose file for the environment being changed.
+- Product and architecture: `README.md`, `docs/ARCHITECTURE.md`, `server/README.md`.
+- Containers: `docs/DOCKER.md`, then the Compose file for the environment being changed.
 
 UI/API rules that always apply:
 
@@ -118,9 +118,9 @@ Check the task first; invoke a skill for its matching purpose.
 Keep these current as the work progresses; do not leave them for the end.
 
 - `README.md` — setup, entry points, data mode and verified limitations.
-- `ARCHITECTURE.md` — update component boundaries and data flows when they change.
+- `docs/ARCHITECTURE.md` — update component boundaries and data flows when they change.
 - `server/README.md` — document implemented endpoints and authentication separately from planned ones.
-- `DOCKER.md` and environment examples — match actual filenames, build contexts, ports and volumes.
+- `docs/DOCKER.md` and environment examples — match actual filenames, build contexts, ports and volumes.
 - Verification notes — name the command, page or endpoint checked, data mode and result. The root declares no `test` script. The production server Dockerfile expects a server lockfile for `npm ci`; none is present in this checkout.
 - **Git:** keep each change focused and route it through author review using the workflow below.
 

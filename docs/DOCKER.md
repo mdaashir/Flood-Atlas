@@ -171,4 +171,4 @@ If containers fail to start:
 
 1. Check the logs: `docker-compose logs -f`
 2. Verify that ports are not already in use on your host machine
-3. Ensure Docker has sufficient resources allocated 
+3. Ensure Docker has sufficient resources allocated
