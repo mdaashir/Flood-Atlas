@@ -10,8 +10,9 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# testing and runtime logs
 /coverage
+**/logs/
 
 # Next.js and application build output
 **/.next/
