@@ -209,6 +209,7 @@ The application provides different views and functionalities based on user roles
 
 ## Project Structure
 
+- `/docs`: Project architecture and Docker guides (`ARCHITECTURE.md`, `DOCKER.md`)
 - `/src`: Frontend application
   - `/app`: Main application pages
   - `/components`: Reusable UI components
