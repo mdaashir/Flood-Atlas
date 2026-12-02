@@ -35,6 +35,8 @@ Before running the Docker containers, make sure to set up your environment varia
 
 Edit these files to include your specific configuration values.
 
+Frontend build variables (`NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_USE_MOCK_API`) are passed as build arguments in production Docker Compose (`docker-compose.yml`) and default to `http://localhost:5000/api` and `false` (live API mode). For development (`docker-compose.dev.yml`), they are passed as container environment variables.
+
 ## Running in Production Mode
 
 To build and start all services in production mode:

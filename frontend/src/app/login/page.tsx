@@ -4,9 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { post } from '@/lib/api/apiClient';
 import { mockApi } from '@/lib/api/mockApi';
-
-// Set this to false to use the real API, true to use mock data
-const USE_MOCK_API = true;
+import { USE_MOCK_API } from '@/lib/utils/dataMode';
+import DataModeNotice from '@/components/layout/DataModeNotice';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -45,8 +44,10 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <DataModeNotice />
+      <div className="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
             Flood Emergency Management System
@@ -105,18 +106,21 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <div className="text-sm text-center">
-            <p className="font-medium text-gray-600 dark:text-gray-400">
-              Demo credentials:
-            </p>
-            <p className="text-gray-500 dark:text-gray-500">
-              Email: admin@example.com
-            </p>
-            <p className="text-gray-500 dark:text-gray-500">
-              Password: password123
-            </p>
-          </div>
+          {USE_MOCK_API && (
+            <div className="text-sm text-center">
+              <p className="font-medium text-gray-600 dark:text-gray-400">
+                Demo credentials:
+              </p>
+              <p className="text-gray-500 dark:text-gray-500">
+                Email: admin@example.com
+              </p>
+              <p className="text-gray-500 dark:text-gray-500">
+                Password: password123
+              </p>
+            </div>
+          )}
         </form>
+        </div>
       </div>
     </div>
   );
