@@ -51,7 +51,7 @@ function startBackend() {
   }
   
   const serverProcess = spawn('npm', ['run', 'dev'], {
-    cwd: path.join(__dirname, 'server'),
+    cwd: path.join(__dirname, 'backend'),
     shell: true,
     stdio: 'inherit'
   });
@@ -68,7 +68,7 @@ function startFrontend() {
   console.log('\x1b[36m%s\x1b[0m', 'Starting frontend server...');
   
   const clientProcess = spawn('npm', ['run', 'dev'], {
-    cwd: __dirname,
+    cwd: path.join(__dirname, 'frontend'),
     shell: true,
     stdio: 'inherit'
   });

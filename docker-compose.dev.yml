@@ -18,7 +18,7 @@ services:
   # Backend service
   backend:
     build:
-      context: ./server
+      context: ./backend
       dockerfile: Dockerfile.dev
     container_name: flood-emergency-backend-dev
     restart: always
@@ -33,7 +33,7 @@ services:
       - JWT_SECRET=dev_jwt_secret
       - JWT_EXPIRE=30d
     volumes:
-      - ./server:/app
+      - ./backend:/app
       - /app/node_modules
     networks:
       - app-network-dev
@@ -42,7 +42,7 @@ services:
   # Frontend service
   frontend:
     build:
-      context: .
+      context: ./frontend
       dockerfile: Dockerfile.dev
     container_name: flood-emergency-frontend-dev
     restart: always
@@ -54,7 +54,7 @@ services:
       - NODE_ENV=development
       - NEXT_PUBLIC_API_URL=http://localhost:5000/api
     volumes:
-      - .:/app
+      - ./frontend:/app
       - /app/node_modules
       - /app/.next
     networks:
