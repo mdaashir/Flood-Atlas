@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { get, post, put, del } from '../api/apiClient';
+import { get, post, put } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
 import { USE_MOCK_API } from '../utils/dataMode';
@@ -67,7 +67,7 @@ export function useApi<T, P extends any[]>(
         // Error is already handled in execute
       });
     }
-  }, [immediate, refreshFlag]);
+  }, [execute, immediate, params, refreshFlag]);
 
   return { ...state, execute, refresh };
 }

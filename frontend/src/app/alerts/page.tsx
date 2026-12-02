@@ -2,12 +2,11 @@
 
 import React, { useState } from 'react';
 import { useAlerts, useMarkAlertAsRead } from '@/lib/hooks/useApi';
-import { Alert as AlertType, AlertSeverity } from '@/types';
+import { AlertSeverity } from '@/types';
 import { formatDate } from '@/lib/utils/formatters';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
-import Alert from '@/components/ui/Alert';
 import { 
   ExclamationTriangleIcon, 
   BellAlertIcon, 

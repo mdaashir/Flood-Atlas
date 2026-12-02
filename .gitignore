@@ -46,3 +46,6 @@ docker-volume/
 
 # MongoDB data directory
 data/db/
+
+# IDE
+.idea/

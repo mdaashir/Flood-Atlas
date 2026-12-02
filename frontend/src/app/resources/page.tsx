@@ -160,7 +160,7 @@ export default function ResourcesPage() {
                   </p>
                 </li>
               ) : (
-                filteredResources.map((resource) => (
+                filteredResources.map((resource: Resource) => (
                   <li key={resource.id} className="px-4 py-4 sm:px-6 hover:bg-gray-50 dark:hover:bg-gray-700">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center">
