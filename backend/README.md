@@ -39,7 +39,7 @@ git clone https://github.com/yourusername/flood-emergency-management.git
 
 2. Navigate to the server directory
 ```bash
-cd flood-emergency-management/server
+cd flood-emergency-management/backend
 ```
 
 3. Install dependencies
@@ -49,9 +49,9 @@ npm install
 yarn install
 ```
 
-4. Create a .env file based on .env.example
+4. Create a `.env` file from the provided example
 ```bash
-cp .env.example .env
+cp backend.env.example .env
 ```
 
 5. Update the .env file with your configuration

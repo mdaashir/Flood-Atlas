@@ -18,7 +18,7 @@ services:
   # Seed service
   seed:
     build:
-      context: ./server
+      context: ./backend
       dockerfile: Dockerfile.dev
     container_name: flood-emergency-seed
     depends_on:
@@ -28,7 +28,7 @@ services:
       - MONGODB_URI=mongodb://mongodb:27017/flood-emergency
       - JWT_SECRET=dev_jwt_secret
     volumes:
-      - ./server:/app
+      - ./backend:/app
       - /app/node_modules
     networks:
       - app-network-seed

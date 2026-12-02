@@ -24,9 +24,6 @@ docker-compose.yml
 .git
 .gitignore
 
-# Server directory (separate Dockerfile)
-server
-
 # Misc
 .DS_Store
 *.pem

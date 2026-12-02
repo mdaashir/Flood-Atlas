@@ -36,8 +36,8 @@ Cut from P3 first. Do not trade data provenance or access control for presentati
 
 Read the matching material before editing:
 
-- Product and architecture: `README.md`, `docs/ARCHITECTURE.md`, `server/README.md`.
-- Containers: `docs/DOCKER.md`, then the Compose file for the environment being changed.
+- Product and architecture: `README.md`, `docs/ARCHITECTURE.md`, `backend/README.md`.
+- Containers: `docs/DOCKER.md`, then the root Compose file for the environment being changed.
 
 UI/API rules that always apply:
 
@@ -47,7 +47,7 @@ UI/API rules that always apply:
 
 ## Code standards
 
-- Use the types in `src/types/` and reconcile API payloads with server models and enums when changing a contract.
+- Use the types in `frontend/src/types/` and reconcile API payloads with server models and enums when changing a contract.
 - Keep shared UI in components, fetching in hooks/API clients, HTTP handling in routes/controllers, and persistence in models.
 - Keep loading, empty and error states distinct. A failed request is not evidence that there are zero alerts.
 - Use the server logger; never log tokens, credentials or full authentication payloads.
@@ -56,35 +56,35 @@ UI/API rules that always apply:
 ## Project structure
 
 ```
-src/
-  app/                      # login, dashboard, map, alerts, resources and reports
-  components/               # dashboard widgets, layout/guards, maps and shared UI
-  lib/api/                  # Axios client and mock API
-  lib/hooks/                # data hooks and mock/live selection
-  lib/utils/                # formatting, map helpers and theme
-  types/                    # frontend domain contracts
-public/                     # static assets
-server/
+frontend/
+  src/                      # App Router, components, API client, hooks and types
+  public/                   # frontend static assets
+  package.json              # frontend scripts and dependencies
+  package-lock.json         # frontend dependency lockfile
+  Dockerfile*               # frontend production and development images
+  frontend.env.example      # browser-side configuration template
+backend/
   src/index.ts              # middleware, route registration, database startup
   src/routes/               # user and flood-zone routers currently present
   src/controllers/          # HTTP handlers
   src/middleware/           # authentication and validation
   src/models/               # MongoDB schemas
-  src/types/                 # domain enums
-  src/utils/                 # logger and seeder
-frontend.env.example        # browser-side configuration template
-server/backend.env.example  # server configuration template
-Dockerfile  Dockerfile.dev  # frontend images; server has its own pair
-docker-compose.yml  docker-compose.dev.yml  docker-compose.seed.yml
+  src/types/                # domain enums
+  src/utils/                # logger and seeder
+  package.json              # backend scripts and dependencies
+  backend.env.example       # server configuration template
+docs/                       # architecture and Docker guides
+README.md  AGENTS.md         # root project guidance
+Dockerfile orchestration: docker-compose*.yml at the repository root
 ```
 
 ## Functional rules (verify against the implementation)
 
 1. **Authentication:** login has a separate mock switch from the data hooks. It currently calls the API and stores `user` and `token`; mock dashboard data does not imply offline login works.
 2. **Access:** dashboard and map use `ProtectedRoute`; alerts, resources and reports currently use `MainLayout` directly. Verify server permissions independently of page visibility.
-3. **Data selection:** `src/lib/hooks/useApi.ts` sets `USE_MOCK_API = true`. Changing the API URL does not switch hooks to live data.
-4. **Map:** `src/components/maps/FloodMap.tsx` implements the Leaflet renderer. The map page does not currently mount it; verify rendering before calling the map functional.
-5. **API coverage:** eight route groups are registered in `server/src/index.ts`, but only the user and flood-zone router files are present. A model, client method or registered path alone does not make an endpoint usable.
+3. **Data selection:** `frontend/src/lib/hooks/useApi.ts` sets `USE_MOCK_API = true`. Changing the API URL does not switch hooks to live data.
+4. **Map:** `frontend/src/components/maps/FloodMap.tsx` implements the Leaflet renderer. The map page does not currently mount it; verify rendering before calling the map functional.
+5. **API coverage:** eight route groups are registered in `backend/src/index.ts`, but only the user and flood-zone router files are present. A model, client method or registered path alone does not make an endpoint usable.
 6. **Startup:** Express listens only after MongoDB connects. Missing route imports and an undeclared `helmet` dependency are separate blockers; do not diagnose every startup failure as a database issue.
 7. **Seeding:** the seed Compose stack uses its own volume. Do not assume accounts or sample records exist in the development or production volume. Never reseed an existing database without approval.
 8. **Verification:** exercise a real request before describing a workflow as integrated. Record what was tested and any blocker; do not silently fall back to mock results.
@@ -92,10 +92,10 @@ docker-compose.yml  docker-compose.dev.yml  docker-compose.seed.yml
 ## Config (environment file shape)
 
 ```dotenv
-# Root .env.local — copy frontend.env.example
+# frontend/.env.local — copy frontend/frontend.env.example
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 
-# server/.env — copy server/backend.env.example
+# backend/.env — copy backend/backend.env.example
 NODE_ENV=development
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/flood-emergency
@@ -119,9 +119,9 @@ Keep these current as the work progresses; do not leave them for the end.
 
 - `README.md` — setup, entry points, data mode and verified limitations.
 - `docs/ARCHITECTURE.md` — update component boundaries and data flows when they change.
-- `server/README.md` — document implemented endpoints and authentication separately from planned ones.
+- `backend/README.md` — document implemented endpoints and authentication separately from planned ones.
 - `docs/DOCKER.md` and environment examples — match actual filenames, build contexts, ports and volumes.
-- Verification notes — name the command, page or endpoint checked, data mode and result. The root declares no `test` script. The production server Dockerfile expects a server lockfile for `npm ci`; none is present in this checkout.
+- Verification notes — name the command, page or endpoint checked, data mode and result. The frontend package declares no `test` script. The production backend Dockerfile expects a backend lockfile for `npm ci`; none is present in this checkout.
 - **Git:** keep each change focused and route it through author review using the workflow below.
 
 ### Git workflow (every change, no exceptions)
@@ -131,7 +131,7 @@ Keep these current as the work progresses; do not leave them for the end.
 1. **Start from fresh master:** on a clean checkout, `git switch master && git pull --ff-only`, then create one focused branch (`feature/flood-zone-map`, `fix/...`, `docs/...`, `test/...`, `ci/...`, `chore/...`). On a dirty checkout, inspect status first. Do not pull, discard or stash someone else's work; agree on a safe starting point.
 2. **Commit logical units when authorized.** Stage only task-owned changes; inspect the entire index before committing. Use imperative messages such as `docs: describe flood zone data sources`.
 3. **No co-author or tool attribution in commits or PRs.** Do not add attribution trailers or bypass hooks with `--no-verify`.
-4. **Complete, verify, test before the PR:** for frontend changes check the affected page and root build/lint scripts; for backend changes run the applicable build and tests from `server/`. For documentation validate paths, commands and claims. Use `/review` for non-trivial features. Report blockers and check configured PR checks before claiming readiness.
+4. **Complete, verify, test before the PR:** for frontend changes check the affected page and scripts from `frontend/`; for backend changes run the applicable build and tests from `backend/`. For documentation validate paths, commands and claims. Use `/review` for non-trivial features. Report blockers and check configured PR checks before claiming readiness.
 5. **Raise the PR to `master` when authorized:** push the topic branch and use `gh pr create --base master` or provide the author a compare link. Explain what changed, why, how it was tested and what remains unverified.
 6. **Stop and wait.** The author merges. Start the next feature only after confirmation, from an updated `master`.
 

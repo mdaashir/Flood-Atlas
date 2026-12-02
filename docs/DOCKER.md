@@ -11,10 +11,10 @@ This document provides detailed instructions for setting up and running the Floo
 
 The project includes several Docker-related files:
 
-- `Dockerfile` - Production build for the frontend Next.js application
-- `server/Dockerfile` - Production build for the backend Express.js application
-- `Dockerfile.dev` - Development configuration for the frontend
-- `server/Dockerfile.dev` - Development configuration for the backend
+- `frontend/Dockerfile` - Production build for the frontend Next.js application
+- `backend/Dockerfile` - Production build for the backend Express.js application
+- `frontend/Dockerfile.dev` - Development configuration for the frontend
+- `backend/Dockerfile.dev` - Development configuration for the backend
 - `docker-compose.yml` - Production deployment configuration
 - `docker-compose.dev.yml` - Development environment configuration
 - `docker-compose.seed.yml` - Database seeding configuration
@@ -23,16 +23,14 @@ The project includes several Docker-related files:
 
 Before running the Docker containers, make sure to set up your environment variables:
 
-1. For the frontend:
+1. For the frontend, copy `frontend/frontend.env.example` to `frontend/.env.local`:
    ```
-   cp .env.example .env.local
+   cp frontend/frontend.env.example frontend/.env.local
    ```
 
-2. For the backend:
+2. For the backend, copy `backend/backend.env.example` to `backend/.env` (Compose provides its own container environment values):
    ```
-   cd server
-   cp .env.example .env
-   cd ..
+   cp backend/backend.env.example backend/.env
    ```
 
 Edit these files to include your specific configuration values.

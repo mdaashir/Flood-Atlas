@@ -18,7 +18,7 @@ services:
   # Backend service
   backend:
     build:
-      context: ./server
+      context: ./backend
       dockerfile: Dockerfile
     container_name: flood-emergency-backend
     restart: always
@@ -33,7 +33,7 @@ services:
       - JWT_SECRET=your_jwt_secret_key_change_in_production
       - JWT_EXPIRE=30d
     volumes:
-      - ./server/logs:/app/logs
+      - ./backend/logs:/app/logs
     networks:
       - app-network
     command: >
@@ -46,7 +46,7 @@ services:
   # Frontend service
   frontend:
     build:
-      context: .
+      context: ./frontend
       dockerfile: Dockerfile
     container_name: flood-emergency-frontend
     restart: always

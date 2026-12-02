@@ -53,16 +53,18 @@ git clone https://github.com/mdaashir/flood-emergency-management.git
 cd flood-emergency-management
 ```
 
-3. Install frontend dependencies
+3. Install frontend dependencies (the frontend has its own npm project; run commands from `frontend/`)
 ```bash
+cd frontend
 npm install
 # or
 yarn install
+cd ..
 ```
 
 4. Install backend dependencies
 ```bash
-cd server
+cd backend
 npm install
 # or
 yarn install
@@ -71,18 +73,16 @@ cd ..
 
 5. Set up environment variables
 
-For the backend:
+For the backend (copy `backend/backend.env.example` to `backend/.env`):
 ```bash
-cd server
-cp .env.example .env
-# Edit .env with your configuration
-cd ..
+cp backend/backend.env.example backend/.env
+# Edit backend/.env with your configuration
 ```
 
-For the frontend:
+For the frontend (copy `frontend/frontend.env.example` to `frontend/.env.local`):
 ```bash
-cp .env.example .env.local
-# Edit .env.local with your configuration
+cp frontend/frontend.env.example frontend/.env.local
+# Edit frontend/.env.local with your configuration
 ```
 
 ### Running the Application
@@ -137,17 +137,17 @@ node start.js
 mongod --dbpath data/db
 ```
 
-2. Start the backend server
+2. Start the backend server in a terminal
 ```bash
-cd server
+cd backend
 npm run dev
 # or
 yarn dev
-cd ..
 ```
 
-3. Start the frontend development server
+3. Start the frontend development server in another terminal
 ```bash
+cd frontend
 npm run dev
 # or
 yarn dev
@@ -166,11 +166,10 @@ docker-compose -f docker-compose.seed.yml up -d
 #### Without Docker
 
 ```bash
-cd server
+cd backend
 npm run seed
 # or
 yarn seed
-cd ..
 ```
 
 This will create:
@@ -210,12 +209,10 @@ The application provides different views and functionalities based on user roles
 ## Project Structure
 
 - `/docs`: Project architecture and Docker guides (`ARCHITECTURE.md`, `DOCKER.md`)
-- `/src`: Frontend application
-  - `/app`: Main application pages
-  - `/components`: Reusable UI components
-  - `/lib`: Utility functions and services
-  - `/types`: TypeScript type definitions
-- `/server`: Backend application
+- `/frontend`: Next.js client application and its npm project
+  - `/src`: Application routes, shared components, API/hooks, utilities and types
+  - `/public`: Static assets
+- `/backend`: Express API and its npm project
   - `/src`: Source code
     - `/controllers`: API controllers
     - `/models`: MongoDB models
@@ -223,11 +220,11 @@ The application provides different views and functionalities based on user roles
     - `/middleware`: Express middleware
     - `/utils`: Utility functions
     - `/types`: TypeScript type definitions
-- `/public`: Static assets
+- Root `docker-compose*.yml`: shared service orchestration
 
 ## API Documentation
 
-The backend provides a RESTful API for the frontend. See the [Server README](./server/README.md) for detailed API documentation.
+The backend provides a RESTful API for the frontend. See the [Backend README](./backend/README.md) for detailed API documentation.
 
 ## License
 
