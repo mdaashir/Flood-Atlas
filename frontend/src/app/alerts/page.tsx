@@ -17,7 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 export default function AlertsPage() {
-  const { data: alerts, loading: alertsLoading, refresh: refreshAlerts } = useAlerts();
+  const { data: alerts, loading: alertsLoading, error: alertsError, refresh: refreshAlerts } = useAlerts();
   const { execute: markAlertAsRead } = useMarkAlertAsRead();
   const [filter, setFilter] = useState<AlertSeverity | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,6 +100,20 @@ export default function AlertsPage() {
             </Badge>
           </div>
         </div>
+        {alertsError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400 dark:bg-red-900 dark:text-red-200"
+          >
+            Failed to load alerts. Check your connection or API configuration.
+            <button
+              onClick={() => refreshAlerts()}
+              className="ml-4 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400"
+            >
+              Retry
+            </button>
+          </div>
+        )}
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="py-4">

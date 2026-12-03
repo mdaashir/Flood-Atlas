@@ -160,7 +160,7 @@ export default function FloodMap({
   }, [floodRiskZones, infrastructure, resources]);
 
   // Style function for GeoJSON
-  const getGeoJSONStyle = (feature?: GeoJSON.Feature<GeoJSON.Geometry, any>) => {
+  const getGeoJSONStyle = (feature?: GeoJSON.Feature<GeoJSON.Geometry, Record<string, unknown>>) => {
     const riskLevel = (feature?.properties?.riskLevel as RiskLevel) ?? RiskLevel.LOW;
     const color = getRiskColor(riskLevel);
     
@@ -175,7 +175,7 @@ export default function FloodMap({
   };
 
   // Convert flood risk zones to GeoJSON
-  const floodGeoJSON: GeoJSON.FeatureCollection<GeoJSON.Geometry, any> = {
+  const floodGeoJSON: GeoJSON.FeatureCollection<GeoJSON.Geometry, Record<string, unknown>> = {
     type: 'FeatureCollection',
     features: floodRiskZones.map(zone => ({
       type: 'Feature' as const,

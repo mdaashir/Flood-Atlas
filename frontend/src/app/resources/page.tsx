@@ -19,7 +19,7 @@ import {
 import { formatCoordinates } from '@/lib/utils/mapUtils';
 
 export default function ResourcesPage() {
-  const { data: resources, loading: resourcesLoading, refresh: refreshResources } = useResources();
+  const { data: resources, loading: resourcesLoading, error: resourcesError, refresh: refreshResources } = useResources();
   const { execute: updateResourceStatus, loading: updateLoading } = useUpdateResourceStatus();
   const [filter, setFilter] = useState<ResourceType | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<ResourceStatus | 'all'>('all');
@@ -80,6 +80,20 @@ export default function ResourcesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Resources</h1>
       </div>
+      {resourcesError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400 dark:bg-red-900 dark:text-red-200"
+        >
+          Failed to load resources. Check your connection or API configuration.
+          <button
+            onClick={() => refreshResources()}
+            className="ml-4 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="py-4">
           {/* Search and Filters */}

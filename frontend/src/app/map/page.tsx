@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import FloodMap from '@/components/maps/FloodMap';
 import { useFloodRiskZones, useInfrastructure, useResources } from '@/lib/hooks/useApi';
-import { CriticalInfrastructure, Resource } from '@/types';
 
 type LayerKey = 'floodZones' | 'infrastructure' | 'resources';
 

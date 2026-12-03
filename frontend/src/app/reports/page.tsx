@@ -18,7 +18,7 @@ import {
 import { formatDate } from '@/lib/utils/formatters';
 
 export default function ReportsPage() {
-  const { data: reports, loading: reportsLoading, refresh: refreshReports } = useReports();
+  const { data: reports, loading: reportsLoading, error: reportsError, refresh: refreshReports } = useReports();
   const { execute: updateReportStatus } = useUpdateReportStatus();
   const { execute: createReport } = useCreateReport();
   const [filter, setFilter] = useState<ReportType | 'all'>('all');
@@ -115,6 +115,20 @@ export default function ReportsPage() {
             New Report
           </Button>
         </div>
+        {reportsError && (
+          <div
+            role="alert"
+            className="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400 dark:bg-red-900 dark:text-red-200"
+          >
+            Failed to load reports. Check your connection or API configuration.
+            <button
+              onClick={() => refreshReports()}
+              className="ml-4 text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400"
+            >
+              Retry
+            </button>
+          </div>
+        )}
       </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
         <div className="py-4">
