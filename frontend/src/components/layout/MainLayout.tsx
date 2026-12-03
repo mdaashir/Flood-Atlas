@@ -7,7 +7,6 @@ import {
   DocumentTextIcon, 
   BellAlertIcon, 
   TruckIcon, 
-  UserGroupIcon,
   Bars3Icon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
@@ -36,13 +35,13 @@ export default function MainLayout({ children }: MainLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<{ name?: string; role?: string } | null>(null);
 
   useEffect(() => {
     try {
       const userData = localStorage.getItem('user');
       if (userData) {
-        setUser(JSON.parse(userData));
+        setUser(JSON.parse(userData) as { name?: string; role?: string });
       }
     } catch (error) {
       console.error('Error getting user data:', error);

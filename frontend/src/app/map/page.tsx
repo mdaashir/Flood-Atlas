@@ -25,7 +25,6 @@ export default function MapPage() {
     error: resourcesError,
   } = useResources();
 
-  const [selectedItem, setSelectedItem] = useState<CriticalInfrastructure | Resource | null>(null);
   const [visibleLayers, setVisibleLayers] = useState<Record<LayerKey, boolean>>({
     floodZones: true,
     infrastructure: true,
@@ -45,10 +44,6 @@ export default function MapPage() {
     visibleFloodZones.length === 0 &&
     visibleInfrastructure.length === 0 &&
     visibleResources.length === 0;
-
-  const handleMarkerClick = (item: CriticalInfrastructure | Resource) => {
-    setSelectedItem(item);
-  };
 
   const toggleLayer = (layer: LayerKey) => {
     setVisibleLayers(prev => ({ ...prev, [layer]: !prev[layer] }));
@@ -113,7 +108,6 @@ export default function MapPage() {
               floodRiskZones={visibleFloodZones}
               infrastructure={visibleInfrastructure}
               resources={visibleResources}
-              onMarkerClick={handleMarkerClick}
             />
           </div>
         </div>

@@ -2,12 +2,6 @@
 
 import React from 'react';
 import StatCard from './StatCard';
-import { 
-  ExclamationTriangleIcon, 
-  UserGroupIcon, 
-  HomeIcon, 
-  TruckIcon 
-} from '@heroicons/react/24/outline';
 
 interface StatsGridProps {
   stats: {
@@ -48,4 +42,4 @@ export default function StatsGrid({ stats, isLoading = false }: StatsGridProps) 
       />
     </div>
   );
-} 
+}

@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { 
   useAlerts, 
-  useMarkAlertAsRead, 
   useStatsSummary, 
   useWeatherForecasts 
 } from '@/lib/hooks/useApi';
@@ -14,9 +13,8 @@ import { Alert } from '@/types';
 
 export default function DashboardPage() {
   const { data: stats, loading: statsLoading } = useStatsSummary();
-  const { data: alerts, loading: alertsLoading, refresh: refreshAlerts } = useAlerts();
+  const { data: alerts, loading: alertsLoading } = useAlerts();
   const { data: forecasts, loading: forecastsLoading } = useWeatherForecasts();
-  const { execute: markAlertAsRead } = useMarkAlertAsRead();
   const [unreadAlerts, setUnreadAlerts] = useState<Alert[]>([]);
 
   useEffect(() => {
@@ -24,11 +22,6 @@ export default function DashboardPage() {
       setUnreadAlerts(alerts.filter(alert => !alert.isRead).slice(0, 5));
     }
   }, [alerts]);
-
-  const handleMarkAsRead = async (id: string) => {
-    await markAlertAsRead(id);
-    refreshAlerts();
-  };
 
   return (
     <div className="py-6">

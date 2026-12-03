@@ -3,9 +3,7 @@
 import React, { useState } from 'react';
 import { useResources, useUpdateResourceStatus } from '@/lib/hooks/useApi';
 import { Resource, ResourceStatus, ResourceType } from '@/types';
-import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
-import Button from '@/components/ui/Button';
 import { 
   FunnelIcon, 
   MagnifyingGlassIcon,

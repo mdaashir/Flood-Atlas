@@ -39,8 +39,8 @@ export default function LoginPage() {
 
       // Redirect to dashboard
       router.push('/dashboard');
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Invalid email or password');
+    } catch (_error) {
+      setError((_error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Invalid email or password');
     } finally {
       setLoading(false);
     }

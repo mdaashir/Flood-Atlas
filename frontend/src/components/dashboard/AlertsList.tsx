@@ -7,10 +7,9 @@ import { BellAlertIcon, BellIcon, ExclamationCircleIcon, InformationCircleIcon }
 interface AlertsListProps {
   alerts: Alert[];
   isLoading?: boolean;
-  onMarkAsRead?: (id: string) => void;
 }
 
-export default function AlertsList({ alerts, isLoading = false, onMarkAsRead }: AlertsListProps) {
+export default function AlertsList({ alerts, isLoading = false }: AlertsListProps) {
   const getAlertIcon = (severity: AlertSeverity) => {
     switch (severity) {
       case AlertSeverity.CRITICAL:

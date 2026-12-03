@@ -40,7 +40,7 @@ export default function ProtectedRoute({ children, requiredRoles = [] }: Protect
 
         // User is authorized
         setIsAuthorized(true);
-      } catch (error) {
+      } catch {
         // If there's an error, redirect to login
         router.push('/login');
       } finally {

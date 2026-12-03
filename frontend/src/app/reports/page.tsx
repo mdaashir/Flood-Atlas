@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useReports, useUpdateReportStatus, useCreateReport } from '@/lib/hooks/useApi';
-import { Report, ReportStatus, ReportType } from '@/types';
+import { ReportStatus, ReportType } from '@/types';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';

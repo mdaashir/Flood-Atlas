@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import axios, { AxiosRequestConfig, AxiosResponse } from 'axios';
 
 // Create axios instance with base URL from environment variable
 const apiClient = axios.create({
@@ -49,13 +49,13 @@ export const get = async <T>(url: string, config?: AxiosRequestConfig): Promise<
 };
 
 // Generic POST request function
-export const post = async <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> => {
+export const post = async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
   const response: AxiosResponse<T> = await apiClient.post(url, data, config);
   return response.data;
 };
 
 // Generic PUT request function
-export const put = async <T>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> => {
+export const put = async <T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> => {
   const response: AxiosResponse<T> = await apiClient.put(url, data, config);
   return response.data;
 };

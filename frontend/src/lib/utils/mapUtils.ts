@@ -95,7 +95,7 @@ export function getRiskColor(riskLevel: string): string {
 /**
  * Convert GeoJSON to simplified format for rendering
  */
-export function simplifyGeoJSON(geojson: any): any {
+export function simplifyGeoJSON(geojson: GeoJSON.GeoJsonObject): GeoJSON.GeoJsonObject {
   // Implementation would depend on the specific needs
   // This is a placeholder for a function that would reduce the complexity of GeoJSON
   // for faster rendering on the client side

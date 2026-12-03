@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { FloodRiskZone, CriticalInfrastructure, Resource, RiskLevel, Coordinates } from '@/types';
@@ -160,8 +160,8 @@ export default function FloodMap({
   }, [floodRiskZones, infrastructure, resources]);
 
   // Style function for GeoJSON
-  const getGeoJSONStyle = (feature: any) => {
-    const riskLevel = feature.properties.riskLevel;
+  const getGeoJSONStyle = (feature?: GeoJSON.Feature<GeoJSON.Geometry, any>) => {
+    const riskLevel = (feature?.properties?.riskLevel as RiskLevel) ?? RiskLevel.LOW;
     const color = getRiskColor(riskLevel);
     
     return {
@@ -175,10 +175,10 @@ export default function FloodMap({
   };
 
   // Convert flood risk zones to GeoJSON
-  const floodGeoJSON = {
+  const floodGeoJSON: GeoJSON.FeatureCollection<GeoJSON.Geometry, any> = {
     type: 'FeatureCollection',
     features: floodRiskZones.map(zone => ({
-      type: 'Feature',
+      type: 'Feature' as const,
       properties: {
         id: zone.id,
         riskLevel: zone.level,
@@ -199,7 +199,7 @@ export default function FloodMap({
         
         {floodRiskZones.length > 0 && (
           <GeoJSON 
-            data={floodGeoJSON as any} 
+            data={floodGeoJSON} 
             style={getGeoJSONStyle}
           />
         )}
