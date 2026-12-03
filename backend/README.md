@@ -81,7 +81,7 @@ yarn start
 
 ## API Documentation
 
-The running backend currently mounts only user and flood-zone route modules. The endpoint groups listed as planned below have models or frontend references but no backend route modules/controllers in this checkout; requests to those paths return 404. Do not treat these groups as implemented or operational.
+The running backend mounts all route modules: health, users, flood zones, infrastructure, resources, alerts, weather forecasts, reports, and statistics. Requests to mounted routes require authentication (JWT Bearer token) unless documented as public.
 
 ### Implemented routes
 
@@ -109,16 +109,15 @@ The running backend currently mounts only user and flood-zone route modules. The
 - `PUT /api/flood-zones/:id` - Update a flood risk zone (Command Center/Admin only)
 - `DELETE /api/flood-zones/:id` - Delete a flood risk zone (Admin only)
 
-### Planned (not currently mounted): Infrastructure
+### Infrastructure
 
 - `GET /api/infrastructure` - Get all infrastructure
 - `GET /api/infrastructure/:id` - Get infrastructure by ID
-- `GET /api/infrastructure/type/:type` - Get infrastructure by type
 - `POST /api/infrastructure` - Create a new infrastructure (Command Center/Admin only)
 - `PUT /api/infrastructure/:id` - Update an infrastructure (Command Center/Admin only)
 - `DELETE /api/infrastructure/:id` - Delete an infrastructure (Admin only)
 
-### Planned (not currently mounted): Resources
+### Resources
 
 - `GET /api/resources` - Get all resources
 - `GET /api/resources/:id` - Get resource by ID
@@ -127,8 +126,9 @@ The running backend currently mounts only user and flood-zone route modules. The
 - `POST /api/resources` - Create a new resource (Command Center/Admin only)
 - `PUT /api/resources/:id` - Update a resource (Command Center/Admin only)
 - `DELETE /api/resources/:id` - Delete a resource (Admin only)
+- `PUT /api/resources/:id/status` - Update a resource status (Command Center/Admin only)
 
-### Planned (not currently mounted): Alerts
+### Alerts
 
 - `GET /api/alerts` - Get all alerts
 - `GET /api/alerts/:id` - Get alert by ID
@@ -138,13 +138,13 @@ The running backend currently mounts only user and flood-zone route modules. The
 - `DELETE /api/alerts/:id` - Delete an alert (Admin only)
 - `PUT /api/alerts/:id/read` - Mark an alert as read
 
-### Planned (not currently mounted): Weather Forecasts
+### Weather Forecasts
 
 - `GET /api/weather` - Get all weather forecasts
 - `GET /api/weather/latest` - Get latest weather forecast
 - `POST /api/weather` - Create a new weather forecast (Command Center/Admin only)
 
-### Planned (not currently mounted): Reports
+### Reports
 
 - `GET /api/reports` - Get all reports
 - `GET /api/reports/:id` - Get report by ID
@@ -155,7 +155,7 @@ The running backend currently mounts only user and flood-zone route modules. The
 - `DELETE /api/reports/:id` - Delete a report (Admin only)
 - `PUT /api/reports/:id/status` - Update report status (Command Center/Admin only)
 
-### Planned (not currently mounted): Statistics
+### Statistics
 
 - `GET /api/stats` - Get current statistics
 - `GET /api/stats/history` - Get historical statistics

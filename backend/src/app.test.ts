@@ -19,22 +19,15 @@ describe('HTTP API availability', () => {
   it.each([
     '/api/users/me',
     '/api/flood-zones',
-  ])('requires authentication for implemented route: %s', async (route) => {
-    const response = await request(app).get(route);
-
-    expect(response.status).toBe(401);
-  });
-
-  it.each([
     '/api/infrastructure',
     '/api/resources',
     '/api/alerts',
     '/api/weather',
     '/api/reports',
     '/api/stats',
-  ])('returns 404 for an unimplemented route group: %s', async (route) => {
+  ])('requires authentication for implemented route: %s', async (route) => {
     const response = await request(app).get(route);
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(401);
   });
 });
