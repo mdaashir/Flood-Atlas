@@ -3,6 +3,16 @@ import { get, post, put } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
 import { USE_MOCK_API } from '../utils/dataMode';
+import {
+  User,
+  FloodRiskZone,
+  CriticalInfrastructure,
+  Resource,
+  Alert,
+  WeatherForecast,
+  Report,
+  StatsSummary,
+} from '../../types';
 
 interface ApiState<T> {
   data: T | null;
@@ -77,77 +87,77 @@ export function useApi<T, P extends any[]>(
 export function useUsers() {
   return USE_MOCK_API 
     ? useApi(() => mockApi.getUsers())
-    : useApi(() => get('/users'));
+    : useApi(() => get<User[]>('/users'));
 }
 
 export function useUserById(id: string) {
   return USE_MOCK_API
     ? useApi(() => mockApi.getUserById(id))
-    : useApi(() => get(`/users/${id}`));
+    : useApi(() => get<User>(`/users/${id}`));
 }
 
 export function useFloodRiskZones() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getFloodRiskZones())
-    : useApi(() => get('/flood-zones'));
+    : useApi(() => get<FloodRiskZone[]>('/flood-zones'));
 }
 
 export function useInfrastructure() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getInfrastructure())
-    : useApi(() => get('/infrastructure'));
+    : useApi(() => get<CriticalInfrastructure[]>('/infrastructure'));
 }
 
 export function useResources() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getResources())
-    : useApi(() => get('/resources'));
+    : useApi(() => get<Resource[]>('/resources'));
 }
 
 export function useUpdateResourceStatus() {
   return USE_MOCK_API
     ? useApi((id: string, status: string) => mockApi.updateResourceStatus(id, status as any), false)
-    : useApi((id: string, status: string) => put(`/resources/${id}/status`, { status }), false);
+    : useApi((id: string, status: string) => put<Resource>(`/resources/${id}/status`, { status }), false);
 }
 
 export function useAlerts() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getAlerts())
-    : useApi(() => get('/alerts'));
+    : useApi(() => get<Alert[]>('/alerts'));
 }
 
 export function useMarkAlertAsRead() {
   return USE_MOCK_API
     ? useApi((id: string) => mockApi.markAlertAsRead(id), false)
-    : useApi((id: string) => put(`/alerts/${id}/read`, {}), false);
+    : useApi((id: string) => put<Alert>(`/alerts/${id}/read`, {}), false);
 }
 
 export function useWeatherForecasts() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getWeatherForecasts())
-    : useApi(() => get('/weather'));
+    : useApi(() => get<WeatherForecast[]>('/weather'));
 }
 
 export function useReports() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getReports())
-    : useApi(() => get('/reports'));
+    : useApi(() => get<Report[]>('/reports'));
 }
 
 export function useCreateReport() {
   return USE_MOCK_API
     ? useApi((report: any) => mockApi.createReport(report), false)
-    : useApi((report: any) => post('/reports', report), false);
+    : useApi((report: Omit<Report, 'id' | 'timestamp' | 'status'>) => post<Report>('/reports', report), false);
 }
 
 export function useUpdateReportStatus() {
   return USE_MOCK_API
     ? useApi((id: string, status: string) => mockApi.updateReportStatus(id, status as any), false)
-    : useApi((id: string, status: string) => put(`/reports/${id}/status`, { status }), false);
+    : useApi((id: string, status: string) => put<Report>(`/reports/${id}/status`, { status }), false);
 }
 
 export function useStatsSummary() {
   return USE_MOCK_API
     ? useApi(() => mockApi.getStatsSummary())
-    : useApi(() => get('/stats'));
+    : useApi(() => get<StatsSummary>('/stats'));
 } 

@@ -6,6 +6,9 @@ import { post } from '@/lib/api/apiClient';
 import { mockApi } from '@/lib/api/mockApi';
 import { USE_MOCK_API } from '@/lib/utils/dataMode';
 import DataModeNotice from '@/components/layout/DataModeNotice';
+import { User } from '@/types';
+
+type LoginResponse = User & { token: string };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,14 +23,14 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      let userData;
+      let userData: LoginResponse;
 
       if (USE_MOCK_API) {
         // Use mock login for development
-        userData = await mockApi.login(email, password);
+        userData = (await mockApi.login(email, password)) as unknown as LoginResponse;
       } else {
         // Use real API login
-        userData = await post('/users/login', { email, password });
+        userData = await post<LoginResponse>('/users/login', { email, password });
       }
 
       // Store user data and token in localStorage
