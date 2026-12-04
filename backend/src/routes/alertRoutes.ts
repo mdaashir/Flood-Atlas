@@ -7,6 +7,7 @@ import {
   deleteAlert,
   getAlertsBySeverity,
   markAlertAsRead,
+  acknowledgeAlert,
 } from '../controllers/alertController';
 import { authenticate, authorize } from '../middleware/authMiddleware';
 import { UserRole } from '../types/enums';
@@ -27,5 +28,6 @@ router.route('/:id')
 
 router.route('/severity/:severity').get(getAlertsBySeverity);
 router.route('/:id/read').put(markAlertAsRead);
+router.route('/:id/acknowledge').put(acknowledgeAlert);
 
 export default router;

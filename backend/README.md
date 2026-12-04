@@ -83,6 +83,8 @@ yarn start
 
 The running backend mounts all route modules: health, users, flood zones, infrastructure, resources, alerts, weather forecasts, reports, and statistics. Requests to mounted routes require authentication (JWT Bearer token) unless documented as public.
 
+Response payloads are mapped to the frontend contract by `backend/src/utils/serializers.ts`: Mongo `_id` becomes `id`, GeoJSON Points become `{ lat, lng }`, and creation time becomes `timestamp`. Controllers must return serialized documents, not raw Mongoose documents.
+
 ### Implemented routes
 
 - `GET /health` - Process health endpoint (available only after the server starts)
@@ -137,6 +139,7 @@ The running backend mounts all route modules: health, users, flood zones, infras
 - `PUT /api/alerts/:id` - Update an alert (Command Center/Admin only)
 - `DELETE /api/alerts/:id` - Delete an alert (Admin only)
 - `PUT /api/alerts/:id/read` - Mark an alert as read
+- `PUT /api/alerts/:id/acknowledge` - Acknowledge an alert
 
 ### Weather Forecasts
 

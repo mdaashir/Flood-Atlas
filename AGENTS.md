@@ -48,6 +48,7 @@ UI/API rules that always apply:
 ## Code standards
 
 - Use the types in `frontend/src/types/` and reconcile API payloads with server models and enums when changing a contract.
+- Serialize backend responses with `backend/src/utils/serializers.ts` (`_id`→`id`, GeoJSON Point→`{ lat, lng }`, `createdAt`→`timestamp`). Raw Mongoose documents do not satisfy the frontend contract.
 - Keep shared UI in components, fetching in hooks/API clients, HTTP handling in routes/controllers, and persistence in models.
 - Keep loading, empty and error states distinct. A failed request is not evidence that there are zero alerts.
 - Use the server logger; never log tokens, credentials or full authentication payloads.
@@ -70,7 +71,7 @@ backend/
   src/middleware/           # authentication and validation
   src/models/               # MongoDB schemas
   src/types/                # domain enums
-  src/utils/                # logger and seeder
+  src/utils/                 # logger, seeder and response serializers
   package.json              # backend scripts and dependencies
   backend.env.example       # server configuration template
 docs/                       # architecture and Docker guides

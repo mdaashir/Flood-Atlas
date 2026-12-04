@@ -14,6 +14,7 @@ export interface IAlert extends Document {
   location?: IPoint;
   affectedAreas?: string[];
   isRead: boolean;
+  acknowledged: boolean;
   readBy?: mongoose.Types.ObjectId[];
   expiresAt?: Date;
   createdBy: mongoose.Types.ObjectId;
@@ -54,6 +55,10 @@ const alertSchema = new Schema<IAlert>(
       },
     ],
     isRead: {
+      type: Boolean,
+      default: false,
+    },
+    acknowledged: {
       type: Boolean,
       default: false,
     },

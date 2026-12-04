@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Resource, { IResource } from '../models/Resource';
 import { ResourceType, ResourceStatus } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeResource } from '../utils/serializers';
 
 // @desc    Get all resources
 // @route   GET /api/resources
@@ -9,7 +10,7 @@ import { logger } from '../utils/logger';
 export const getResources = async (req: Request, res: Response) => {
   try {
     const resources = await Resource.find({}).populate('createdBy', 'name');
-    res.json(resources);
+    res.json(resources.map(serializeResource));
   } catch (error) {
     logger.error('Get resources error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -23,7 +24,7 @@ export const getResourceById = async (req: Request, res: Response) => {
   try {
     const resource = await Resource.findById(req.params.id).populate('createdBy', 'name');
     if (resource) {
-      res.json(resource);
+      res.json(serializeResource(resource));
     } else {
       res.status(404).json({ message: 'Resource not found' });
     }
@@ -76,7 +77,7 @@ export const createResource = async (req: Request, res: Response) => {
     });
 
     if (resource) {
-      res.status(201).json(resource);
+      res.status(201).json(serializeResource(resource));
     } else {
       res.status(400).json({ message: 'Invalid resource data' });
     }
@@ -122,7 +123,7 @@ export const updateResource = async (req: Request, res: Response) => {
     resource.updatedBy = req.user?._id;
 
     const updatedResource = await resource.save();
-    res.json(updatedResource);
+    res.json(serializeResource(updatedResource));
   } catch (error) {
     logger.error('Update resource error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -166,7 +167,7 @@ export const updateResourceStatus = async (req: Request, res: Response) => {
     resource.status = status as ResourceStatus;
     resource.updatedBy = req.user?._id;
     const updatedResource = await resource.save();
-    res.json(updatedResource);
+    res.json(serializeResource(updatedResource));
   } catch (error) {
     logger.error('Update resource status error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -179,7 +180,7 @@ export const updateResourceStatus = async (req: Request, res: Response) => {
 export const getResourcesByType = async (req: Request, res: Response) => {
   try {
     const resources = await Resource.find({ type: req.params.type }).populate('createdBy', 'name');
-    res.json(resources);
+    res.json(resources.map(serializeResource));
   } catch (error) {
     logger.error('Get resources by type error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -192,7 +193,7 @@ export const getResourcesByType = async (req: Request, res: Response) => {
 export const getResourcesByStatus = async (req: Request, res: Response) => {
   try {
     const resources = await Resource.find({ status: req.params.status }).populate('createdBy', 'name');
-    res.json(resources);
+    res.json(resources.map(serializeResource));
   } catch (error) {
     logger.error('Get resources by status error:', error);
     res.status(500).json({ message: 'Internal server error' });

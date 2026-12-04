@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import FloodRiskZone, { IFloodRiskZone } from '../models/FloodRiskZone';
 import { RiskLevel } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeFloodRiskZone } from '../utils/serializers';
 
 // @desc    Get all flood risk zones
 // @route   GET /api/flood-zones
@@ -13,7 +14,7 @@ export const getFloodZones = async (req: Request, res: Response) => {
       .populate('createdBy', 'name')
       .populate('updatedBy', 'name');
     
-    res.json(floodZones);
+    res.json(floodZones.map(serializeFloodRiskZone));
   } catch (error) {
     logger.error('Get flood zones error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -31,7 +32,7 @@ export const getFloodZoneById = async (req: Request, res: Response) => {
       .populate('updatedBy', 'name');
 
     if (floodZone) {
-      res.json(floodZone);
+      res.json(serializeFloodRiskZone(floodZone));
     } else {
       res.status(404).json({ message: 'Flood risk zone not found' });
     }
@@ -60,7 +61,7 @@ export const getFloodZonesByRiskLevel = async (req: Request, res: Response) => {
       .populate('createdBy', 'name')
       .populate('updatedBy', 'name');
     
-    res.json(floodZones);
+    res.json(floodZones.map(serializeFloodRiskZone));
   } catch (error) {
     logger.error('Get flood zones by risk level error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -109,7 +110,7 @@ export const createFloodZone = async (req: Request, res: Response) => {
     });
 
     if (floodZone) {
-      res.status(201).json(floodZone);
+      res.status(201).json(serializeFloodRiskZone(floodZone));
     } else {
       res.status(400).json({ message: 'Invalid flood risk zone data' });
     }
@@ -162,7 +163,7 @@ export const updateFloodZone = async (req: Request, res: Response) => {
 
     const updatedFloodZone = await floodZone.save();
 
-    res.json(updatedFloodZone);
+    res.json(serializeFloodRiskZone(updatedFloodZone));
   } catch (error) {
     logger.error('Update flood zone error:', error);
     res.status(500).json({ message: 'Internal server error' });
