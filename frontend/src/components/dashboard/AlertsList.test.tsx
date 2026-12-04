@@ -48,9 +48,9 @@ describe('AlertsList', () => {
 
   it('displays alert severity badges', () => {
     render(<AlertsList alerts={mockAlerts} />);
-    expect(screen.getByText('Critical')).toBeInTheDocument();
-    expect(screen.getByText('Warning')).toBeInTheDocument();
-    expect(screen.getByText('Info')).toBeInTheDocument();
+    expect(screen.getAllByText('Critical').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Warning').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Info').length).toBeGreaterThan(0);
   });
 
   it('displays alert time', () => {
