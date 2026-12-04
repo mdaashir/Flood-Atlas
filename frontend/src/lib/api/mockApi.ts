@@ -468,6 +468,35 @@ export const mockApi = {
     });
   },
 
+  async acknowledgeAlert(id: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const alert = mockAlerts.find(a => a.id === id);
+        if (alert) {
+          alert.acknowledged = true;
+          alert.isRead = true;
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      }, 200);
+    });
+  },
+
+  async deleteAlert(id: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        const index = mockAlerts.findIndex(a => a.id === id);
+        if (index !== -1) {
+          mockAlerts.splice(index, 1);
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      }, 200);
+    });
+  },
+
   // Weather Forecasts
   async getWeatherForecasts(): Promise<WeatherForecast[]> {
     return new Promise((resolve) => {

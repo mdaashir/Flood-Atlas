@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAlerts, useMarkAlertAsRead } from '@/lib/hooks/useApi';
+import { useAlerts, useMarkAlertAsRead, useAcknowledgeAlert, useDeleteAlert } from '@/lib/hooks/useApi';
 import { AlertSeverity } from '@/types';
-import { formatDate } from '@/lib/utils/formatters';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -13,28 +12,97 @@ import {
   InformationCircleIcon, 
   XCircleIcon,
   FunnelIcon,
-  MagnifyingGlassIcon
+  MagnifyingGlassIcon,
 } from '@heroicons/react/24/outline';
 
 export default function AlertsPage() {
-  const { data: alerts, loading: alertsLoading, error: alertsError, refresh: refreshAlerts } = useAlerts();
+  const {
+    data: alerts,
+    loading: alertsLoading,
+    error: alertsError,
+    refresh: refreshAlerts
+  } = useAlerts();
   const { execute: markAlertAsRead } = useMarkAlertAsRead();
+  const { execute: acknowledgeAlert } = useAcknowledgeAlert();
+  const { execute: deleteAlert } = useDeleteAlert();
   const [filter, setFilter] = useState<AlertSeverity | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedAlerts, setSelectedAlerts] = useState<Set<string>>(new Set());
+  const [isSelecting, setIsSelecting] = useState(false);
 
   const handleMarkAsRead = async (id: string) => {
     await markAlertAsRead(id);
     refreshAlerts();
+    setSelectedAlerts(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const handleAcknowledgeAlert = async (id: string) => {
+    await acknowledgeAlert(id);
+    refreshAlerts();
+    setSelectedAlerts(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const handleDeleteAlert = async (id: string) => {
+    await deleteAlert(id);
+    refreshAlerts();
+    setSelectedAlerts(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   };
 
   const handleMarkAllAsRead = async () => {
     if (!alerts) return;
-    
+
     const unreadAlerts = alerts.filter(alert => !alert.isRead);
     for (const alert of unreadAlerts) {
       await markAlertAsRead(alert.id);
     }
     refreshAlerts();
+    setSelectedAlerts(new Set());
+  };
+
+  const handleAcknowledgeAll = async () => {
+    if (!alerts) return;
+
+    const unacknowledgedAlerts = alerts.filter(alert => !alert.acknowledged);
+    for (const alert of unacknowledgedAlerts) {
+      await acknowledgeAlert(alert.id);
+    }
+    refreshAlerts();
+    setSelectedAlerts(new Set());
+  };
+
+  const handleDeleteAll = async () => {
+    if (!alerts) return;
+
+    const toDelete = selectedAlerts.size > 0 ? [...selectedAlerts] : alerts.map(a => a.id);
+    for (const id of toDelete) {
+      await deleteAlert(id);
+    }
+    refreshAlerts();
+    setSelectedAlerts(new Set());
+  };
+
+  const handleSelectAlert = (id: string, checked: boolean) => {
+    setSelectedAlerts(prev => {
+      const next = new Set(prev);
+      if (checked) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
   };
 
   const getSeverityBadge = (severity: AlertSeverity) => {
@@ -67,6 +135,20 @@ export default function AlertsPage() {
     }
   };
 
+  const getAlertAge = (timestamp: string) => {
+    const now = Date.now();
+    const alertTime = new Date(timestamp).getTime();
+    const diffMs = now - alertTime;
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    return `${diffDays}d ago`;
+  };
+
   const filteredAlerts = alerts
     ? alerts
         .filter(alert => filter === 'all' || alert.severity === filter)
@@ -78,14 +160,49 @@ export default function AlertsPage() {
     : [];
 
   const unreadCount = alerts ? alerts.filter(alert => !alert.isRead).length : 0;
+  const unacknowledgedCount = alerts ? alerts.filter(alert => !alert.acknowledged).length : 0;
+  const selectedCount = selectedAlerts.size;
 
   return (
     <div className="py-6">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-semibold text-gray-900">Alerts</h1>
-          <div className="flex items-center">
-            {unreadCount > 0 && (
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Alerts</h1>
+            <p className="mt-1 text-sm text-gray-500">
+              {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'} |
+              {unacknowledgedCount > 0 ? `${unacknowledgedCount} unacknowledged` : 'All acknowledged'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {isSelecting && (
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={handleDeleteAll}
+                  variant="danger"
+                  size="sm"
+                  disabled={selectedCount === 0}
+                >
+                  Delete selected ({selectedCount})
+                </Button>
+                <Button
+                  onClick={handleAcknowledgeAll}
+                  variant="secondary"
+                  size="sm"
+                  disabled={selectedCount === 0 && unacknowledgedCount === 0}
+                >
+                  Acknowledge selected
+                </Button>
+                <Button
+                  onClick={() => setIsSelecting(false)}
+                  variant="secondary"
+                  size="sm"
+                >
+                  Cancel
+                </Button>
+              </div>
+            )}
+            {!isSelecting && unreadCount > 0 && (
               <Button 
                 variant="secondary" 
                 size="sm" 
@@ -93,6 +210,26 @@ export default function AlertsPage() {
                 className="mr-2 bg-transparent border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300"
               >
                 Mark all as read
+              </Button>
+            )}
+            {!isSelecting && unacknowledgedCount > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleAcknowledgeAll}
+                className="mr-2 border border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-300"
+              >
+                Acknowledge all
+              </Button>
+            )}
+            {!isSelecting && (
+              <Button
+                onClick={() => setIsSelecting(true)}
+                variant="secondary"
+                size="sm"
+                disabled={filteredAlerts.length === 0}
+              >
+                Select
               </Button>
             )}
             <Badge variant="danger" className="ml-2">
@@ -149,7 +286,7 @@ export default function AlertsPage() {
 
           {/* Alerts List */}
           <Card>
-            <div className="space-y-4">
+            <div className="space-y-0">
               {alertsLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="animate-pulse flex space-x-4 p-4 border-b border-gray-200">
@@ -179,36 +316,78 @@ export default function AlertsPage() {
                     key={alert.id}
                     className={`flex items-start p-4 border-b border-gray-200 ${
                       !alert.isRead ? 'bg-blue-50' : ''
-                    }`}
+                    } ${alert.acknowledged ? 'bg-gray-50' : ''}`}
                   >
                     <div className="flex-shrink-0 pt-0.5">
-                      {getSeverityIcon(alert.severity)}
+                      {isSelecting ? (
+                        <input
+                          type="checkbox"
+                          checked={selectedAlerts.has(alert.id)}
+                          onChange={(e) => handleSelectAlert(alert.id, e.target.checked)}
+                          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-blue-300"
+                        />
+                      ) : (
+                        getSeverityIcon(alert.severity)
+                      )}
                     </div>
                     <div className="ml-3 flex-1">
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-900">{alert.title}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium text-gray-900">{alert.title}</p>
+                          {alert.isRead && (
+                            <span className="text-xs font-medium text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded">
+                              Read
+                            </span>
+                          )}
+                          {alert.acknowledged && (
+                            <span className="text-xs font-medium text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900 px-1.5 py-0.5 rounded">
+                              Acknowledged
+                            </span>
+                          )}
+                        </div>
                         <div className="flex-shrink-0 flex">
                           {getSeverityBadge(alert.severity)}
                         </div>
                       </div>
                       <p className="mt-1 text-sm text-gray-600">{alert.message}</p>
                       <div className="mt-2 text-xs text-gray-500 flex justify-between items-center">
-                        <div>
-                          <span>{formatDate(alert.timestamp)}</span>
-                          {alert.affectedAreas && alert.affectedAreas.length > 0 && (
-                            <span className="ml-2">
-                              Areas: {alert.affectedAreas.join(', ')}
+                        <div className="flex items-center gap-2">
+                          <span className="flex items-center gap-1">
+                            <span className="text-gray-500">{getAlertAge(alert.timestamp)}</span>
+                          </span>
+                          {alert.location && (
+                            <span className="text-gray-500">
+                              ({alert.location.lat.toFixed(2)}, {alert.location.lng.toFixed(2)})
                             </span>
                           )}
                         </div>
-                        {!alert.isRead && (
+                        <div className="flex gap-1">
+                          {!alert.isRead && (
+                            <button
+                              onClick={() => handleMarkAsRead(alert.id)}
+                              className="text-blue-600 hover:text-blue-800 text-xs font-medium"
+                              title="Mark as read"
+                            >
+                              Read
+                            </button>
+                          )}
+                          {!alert.acknowledged && (
+                            <button
+                              onClick={() => handleAcknowledgeAlert(alert.id)}
+                              className="text-indigo-600 hover:text-indigo-800 text-xs font-medium"
+                              title="Acknowledge"
+                            >
+                              Acknowledge
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleMarkAsRead(alert.id)}
-                            className="text-blue-600 hover:text-blue-800 text-xs font-medium"
+                            onClick={() => handleDeleteAlert(alert.id)}
+                            className="text-red-600 hover:text-red-800 text-xs font-medium"
+                            title="Delete"
                           >
-                            Mark as read
+                            Delete
                           </button>
-                        )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -220,4 +399,4 @@ export default function AlertsPage() {
       </div>
     </div>
   );
-} 
+}
