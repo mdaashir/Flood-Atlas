@@ -53,18 +53,26 @@ export function useApi<T, P extends unknown[]>(
 
   const execute = useCallback(
     async (...executeParams: P): Promise<T> => {
-      setState(prev => ({ ...prev, loading: true, error: null }));
-      setParams(executeParams);
+      let lastError: Error | null = null;
+      const maxRetries = 3;
+      const retryDelays = [1000, 2000, 4000]; // ms
 
-      try {
-        const data = await apiFunction(...executeParams);
-        setState({ data, loading: false, error: null });
-        return data;
-      } catch (error) {
-        const errorObject = error instanceof Error ? error : new Error(String(error));
-        setState({ data: null, loading: false, error: errorObject });
-        throw errorObject;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          setState(prev => ({ ...prev, loading: true, error: null }));
+          setParams(executeParams);
+          const data = await apiFunction(...executeParams);
+          setState({ data, loading: false, error: null });
+          return data;
+        } catch (error) {
+          lastError = error instanceof Error ? error : new Error(String(error));
+          if (attempt < maxRetries) {
+            await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+          }
+        }
       }
+      setState({ data: null, loading: false, error: lastError });
+      throw lastError;
     },
     [apiFunction]
   );
