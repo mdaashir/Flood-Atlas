@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import WeatherForecast from './WeatherForecast';
 import { WeatherForecast as WeatherForecastType } from '@/types';
 

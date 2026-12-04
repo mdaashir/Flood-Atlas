@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import AlertsList from './AlertsList';
 import { Alert, AlertSeverity } from '@/types';
 
@@ -47,9 +48,9 @@ describe('AlertsList', () => {
 
   it('displays alert severity badges', () => {
     render(<AlertsList alerts={mockAlerts} />);
-    screen.getByText('Critical');
-    screen.getByText('Warning');
-    screen.getByText('Info');
+    expect(screen.getByText('Critical')).toBeInTheDocument();
+    expect(screen.getByText('Warning')).toBeInTheDocument();
+    expect(screen.getByText('Info')).toBeInTheDocument();
   });
 
   it('displays alert time', () => {
