@@ -122,6 +122,7 @@ export interface Alert {
   location?: Coordinates;
   affectedAreas?: string[];
   isRead: boolean;
+  acknowledged?: boolean;
 }
 
 export enum AlertSeverity {

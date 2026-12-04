@@ -166,6 +166,24 @@ export function useMarkAlertAsRead() {
   }, false);
 }
 
+export function useAcknowledgeAlert() {
+  return useApi((id: string): Promise<Alert> => {
+    if (USE_MOCK_API) {
+      return mockApi.acknowledgeAlert(id).then(() => ({ id } as Alert));
+    }
+    return put<Alert>(`/alerts/${id}/acknowledge`, {});
+  }, false);
+}
+
+export function useDeleteAlert() {
+  return useApi((id: string): Promise<{ id: string }> => {
+    if (USE_MOCK_API) {
+      return mockApi.deleteAlert(id).then(() => ({ id }));
+    }
+    return put<{ id: string }>(`/alerts/${id}`, {});
+  }, false);
+}
+
 export function useWeatherForecasts() {
   return useApi(() => {
     if (USE_MOCK_API) {
