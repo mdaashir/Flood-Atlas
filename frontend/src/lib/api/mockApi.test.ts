@@ -18,7 +18,7 @@ describe('mockApi', () => {
       const users = await mockApi.getUsers();
       const user = await mockApi.getUserById(users[0].id);
       expect(user).toBeDefined();
-      expect(user.id).toBe(users[0].id);
+      expect(user!.id).toBe(users[0].id);
     });
 
     it('returns undefined for unknown id', async () => {
@@ -85,7 +85,7 @@ describe('mockApi', () => {
         expect(result).toBe(true);
         const updated = await mockApi.getAlerts();
         const updatedAlert = updated.find((a) => a.id === unreadAlert.id);
-        expect(updatedAlert.isRead).toBe(true);
+        expect(updatedAlert!.isRead).toBe(true);
       }
     });
 
@@ -104,8 +104,8 @@ describe('mockApi', () => {
         expect(result).toBe(true);
         const updated = await mockApi.getAlerts();
         const updatedAlert = updated.find((a) => a.id === alert.id);
-        expect(updatedAlert.acknowledged).toBe(true);
-        expect(updatedAlert.isRead).toBe(true);
+        expect(updatedAlert!.acknowledged).toBe(true);
+        expect(updatedAlert!.isRead).toBe(true);
       }
     });
 

@@ -83,7 +83,7 @@ export function useApi<T, P extends unknown[]>(
 
   useEffect(() => {
     if (immediate) {
-      execute(...(params ?? [])).catch(() => {
+      execute(...((params ?? []) as P)).catch(() => {
         // Error is already handled in execute
       });
     }
