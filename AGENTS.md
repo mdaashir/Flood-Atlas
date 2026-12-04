@@ -82,7 +82,7 @@ Dockerfile orchestration: docker-compose*.yml at the repository root
 ## Functional rules (verify against the implementation)
 
 1. **Authentication:** login and data hooks share an explicit environment switch (`NEXT_PUBLIC_USE_MOCK_API`). Default is `false` (live API). Mock login uses demo credentials locally; live login calls `POST /api/users/login` and stores `user` and `token`.
-2. **Access:** dashboard and map use `ProtectedRoute`; alerts, resources and reports currently use `MainLayout` directly. Verify server permissions independently of page visibility.
+2. **Access:** every authenticated page uses `ProtectedRoute`; `login` stays public. Client-side guards are navigation aids, not authorization — verify server permissions independently of page visibility.
 3. **Data selection:** `frontend/src/lib/utils/dataMode.ts` exports `USE_MOCK_API` derived from `NEXT_PUBLIC_USE_MOCK_API === 'true'`. Live API is the default. When mock mode is enabled, a visible demo banner is displayed.
 4. **Map:** `frontend/src/components/maps/FloodMap.tsx` implements the Leaflet renderer. The map page mounts it and renders flood zones, infrastructure, and resources; verify rendering before calling the map functional.
 5. **API coverage:** all route groups are mounted in `backend/src/app.ts` (users, flood zones, infrastructure, resources, alerts, weather, reports, stats). Requests to mounted routes require a valid JWT; requests to unknown paths return 404.
