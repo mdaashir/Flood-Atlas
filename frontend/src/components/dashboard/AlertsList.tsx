@@ -3,6 +3,7 @@
 import React from 'react';
 import { Alert, AlertSeverity } from '@/types';
 import { BellAlertIcon, BellIcon, ExclamationCircleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import Badge from '@/components/ui/Badge';
 
 interface AlertsListProps {
   alerts: Alert[];
@@ -22,6 +23,19 @@ export default function AlertsList({ alerts, isLoading = false }: AlertsListProp
         return <InformationCircleIcon className="h-5 w-5 text-blue-500" />;
       default:
         return <BellIcon className="h-5 w-5 text-gray-500" />;
+    }
+  };
+
+  const getSeverityBadge = (severity: AlertSeverity) => {
+    switch (severity) {
+      case AlertSeverity.CRITICAL:
+        return <Badge variant="danger">Critical</Badge>;
+      case AlertSeverity.WARNING:
+        return <Badge variant="warning">Warning</Badge>;
+      case AlertSeverity.INFO:
+        return <Badge variant="info">Info</Badge>;
+      default:
+        return <Badge variant="secondary">Unknown</Badge>;
     }
   };
 
@@ -87,9 +101,10 @@ export default function AlertsList({ alerts, isLoading = false }: AlertsListProp
                   </div>
                   <div className="ml-3 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        {alert.title}
-                      </p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{alert.title}</p>
+                      <div className="flex-shrink-0 flex">
+                        {getSeverityBadge(alert.severity)}
+                      </div>
                       <span className="text-xs text-gray-500 dark:text-gray-400">
                         {formatTime(alert.timestamp)}
                       </span>
