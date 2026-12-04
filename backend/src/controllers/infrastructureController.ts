@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Infrastructure, { IInfrastructure } from '../models/Infrastructure';
 import { InfrastructureType, InfrastructureStatus } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeInfrastructure } from '../utils/serializers';
 
 // @desc    Get all infrastructure
 // @route   GET /api/infrastructure
@@ -9,7 +10,7 @@ import { logger } from '../utils/logger';
 export const getInfrastructures = async (req: Request, res: Response) => {
   try {
     const infrastructures = await Infrastructure.find({}).populate('createdBy', 'name');
-    res.json(infrastructures);
+    res.json(infrastructures.map(serializeInfrastructure));
   } catch (error) {
     logger.error('Get infrastructures error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -23,7 +24,7 @@ export const getInfrastructureById = async (req: Request, res: Response) => {
   try {
     const infrastructure = await Infrastructure.findById(req.params.id).populate('createdBy', 'name');
     if (infrastructure) {
-      res.json(infrastructure);
+      res.json(serializeInfrastructure(infrastructure));
     } else {
       res.status(404).json({ message: 'Infrastructure not found' });
     }
@@ -74,7 +75,7 @@ export const createInfrastructure = async (req: Request, res: Response) => {
     });
 
     if (infrastructure) {
-      res.status(201).json(infrastructure);
+      res.status(201).json(serializeInfrastructure(infrastructure));
     } else {
       res.status(400).json({ message: 'Invalid infrastructure data' });
     }
@@ -118,7 +119,7 @@ export const updateInfrastructure = async (req: Request, res: Response) => {
     infrastructure.updatedBy = req.user?._id;
 
     const updatedInfrastructure = await infrastructure.save();
-    res.json(updatedInfrastructure);
+    res.json(serializeInfrastructure(updatedInfrastructure));
   } catch (error) {
     logger.error('Update infrastructure error:', error);
     res.status(500).json({ message: 'Internal server error' });

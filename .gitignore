@@ -49,3 +49,6 @@ data/db/
 
 # IDE
 .idea/
+
+# Session handoff notes (local only)
+memory.md

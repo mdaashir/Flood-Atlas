@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Stats, { IStats } from '../models/Stats';
 import { logger } from '../utils/logger';
+import { serializeStats } from '../utils/serializers';
 
 // @desc    Get current statistics
 // @route   GET /api/stats
@@ -9,7 +10,7 @@ export const getStatsSummary = async (req: Request, res: Response) => {
   try {
     const stats = await Stats.findOne({}).sort({ date: -1 }).populate('updatedBy', 'name');
     if (stats) {
-      res.json(stats);
+      res.json(serializeStats(stats));
     } else {
       res.status(404).json({ message: 'No statistics found' });
     }
@@ -25,7 +26,7 @@ export const getStatsSummary = async (req: Request, res: Response) => {
 export const getStatsHistory = async (req: Request, res: Response) => {
   try {
     const history = await Stats.find({}).sort({ date: -1 }).populate('updatedBy', 'name');
-    res.json(history);
+    res.json(history.map(serializeStats));
   } catch (error) {
     logger.error('Get stats history error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -55,7 +56,7 @@ export const createStats = async (req: Request, res: Response) => {
     });
 
     if (stats) {
-      res.status(201).json(stats);
+      res.status(201).json(serializeStats(stats));
     } else {
       res.status(400).json({ message: 'Invalid statistics data' });
     }

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Report, { IReport } from '../models/Report';
 import { ReportType, ReportStatus } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeReport } from '../utils/serializers';
 
 // @desc    Get all reports
 // @route   GET /api/reports
@@ -9,7 +10,7 @@ import { logger } from '../utils/logger';
 export const getReports = async (req: Request, res: Response) => {
   try {
     const reports = await Report.find({}).populate('submittedBy', 'name');
-    res.json(reports);
+    res.json(reports.map(serializeReport));
   } catch (error) {
     logger.error('Get reports error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -23,7 +24,7 @@ export const getReportById = async (req: Request, res: Response) => {
   try {
     const report = await Report.findById(req.params.id).populate('submittedBy', 'name');
     if (report) {
-      res.json(report);
+      res.json(serializeReport(report));
     } else {
       res.status(404).json({ message: 'Report not found' });
     }
@@ -62,7 +63,7 @@ export const createReport = async (req: Request, res: Response) => {
     });
 
     if (report) {
-      res.status(201).json(report);
+      res.status(201).json(serializeReport(report));
     } else {
       res.status(400).json({ message: 'Invalid report data' });
     }
@@ -94,7 +95,7 @@ export const updateReport = async (req: Request, res: Response) => {
     report.updatedBy = req.user?._id;
 
     const updatedReport = await report.save();
-    res.json(updatedReport);
+    res.json(serializeReport(updatedReport));
   } catch (error) {
     logger.error('Update report error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -124,7 +125,7 @@ export const deleteReport = async (req: Request, res: Response) => {
 export const getReportsByType = async (req: Request, res: Response) => {
   try {
     const reports = await Report.find({ reportType: req.params.type }).populate('submittedBy', 'name');
-    res.json(reports);
+    res.json(reports.map(serializeReport));
   } catch (error) {
     logger.error('Get reports by type error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -137,7 +138,7 @@ export const getReportsByType = async (req: Request, res: Response) => {
 export const getReportsByStatus = async (req: Request, res: Response) => {
   try {
     const reports = await Report.find({ status: req.params.status }).populate('submittedBy', 'name');
-    res.json(reports);
+    res.json(reports.map(serializeReport));
   } catch (error) {
     logger.error('Get reports by status error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -164,7 +165,7 @@ export const updateReportStatus = async (req: Request, res: Response) => {
     report.status = status as ReportStatus;
     report.updatedBy = req.user?._id;
     const updatedReport = await report.save();
-    res.json(updatedReport);
+    res.json(serializeReport(updatedReport));
   } catch (error) {
     logger.error('Update report status error:', error);
     res.status(500).json({ message: 'Internal server error' });

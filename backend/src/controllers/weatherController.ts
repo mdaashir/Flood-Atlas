@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import WeatherForecast, { IWeatherForecast } from '../models/WeatherForecast';
 import { logger } from '../utils/logger';
+import { serializeWeatherForecast } from '../utils/serializers';
 
 // @desc    Get all weather forecasts
 // @route   GET /api/weather
@@ -8,7 +9,7 @@ import { logger } from '../utils/logger';
 export const getWeatherForecasts = async (req: Request, res: Response) => {
   try {
     const forecasts = await WeatherForecast.find({}).sort({ timestamp: -1 }).populate('createdBy', 'name');
-    res.json(forecasts);
+    res.json(forecasts.map(serializeWeatherForecast));
   } catch (error) {
     logger.error('Get weather forecasts error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -22,7 +23,7 @@ export const getLatestWeatherForecast = async (req: Request, res: Response) => {
   try {
     const forecast = await WeatherForecast.findOne({}).sort({ timestamp: -1 }).populate('createdBy', 'name');
     if (forecast) {
-      res.json(forecast);
+      res.json(serializeWeatherForecast(forecast));
     } else {
       res.status(404).json({ message: 'No weather forecast found' });
     }
@@ -57,7 +58,7 @@ export const createWeatherForecast = async (req: Request, res: Response) => {
     });
 
     if (forecast) {
-      res.status(201).json(forecast);
+      res.status(201).json(serializeWeatherForecast(forecast));
     } else {
       res.status(400).json({ message: 'Invalid weather forecast data' });
     }

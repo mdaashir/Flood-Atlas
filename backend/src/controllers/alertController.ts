@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import Alert, { IAlert } from '../models/Alert';
 import { AlertSeverity } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeAlert } from '../utils/serializers';
 
 // @desc    Get all alerts
 // @route   GET /api/alerts
@@ -9,7 +10,7 @@ import { logger } from '../utils/logger';
 export const getAlerts = async (req: Request, res: Response) => {
   try {
     const alerts = await Alert.find({}).populate('createdBy', 'name');
-    res.json(alerts);
+    res.json(alerts.map(serializeAlert));
   } catch (error) {
     logger.error('Get alerts error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -23,7 +24,7 @@ export const getAlertById = async (req: Request, res: Response) => {
   try {
     const alert = await Alert.findById(req.params.id).populate('createdBy', 'name');
     if (alert) {
-      res.json(alert);
+      res.json(serializeAlert(alert));
     } else {
       res.status(404).json({ message: 'Alert not found' });
     }
@@ -61,7 +62,7 @@ export const createAlert = async (req: Request, res: Response) => {
     });
 
     if (alert) {
-      res.status(201).json(alert);
+      res.status(201).json(serializeAlert(alert));
     } else {
       res.status(400).json({ message: 'Invalid alert data' });
     }
@@ -92,7 +93,7 @@ export const updateAlert = async (req: Request, res: Response) => {
     alert.updatedBy = req.user?._id;
 
     const updatedAlert = await alert.save();
-    res.json(updatedAlert);
+    res.json(serializeAlert(updatedAlert));
   } catch (error) {
     logger.error('Update alert error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -122,7 +123,7 @@ export const deleteAlert = async (req: Request, res: Response) => {
 export const getAlertsBySeverity = async (req: Request, res: Response) => {
   try {
     const alerts = await Alert.find({ severity: req.params.severity }).populate('createdBy', 'name');
-    res.json(alerts);
+    res.json(alerts.map(serializeAlert));
   } catch (error) {
     logger.error('Get alerts by severity error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -142,9 +143,30 @@ export const markAlertAsRead = async (req: Request, res: Response) => {
     alert.isRead = true;
     alert.updatedBy = req.user?._id;
     const updatedAlert = await alert.save();
-    res.json(updatedAlert);
+    res.json(serializeAlert(updatedAlert));
   } catch (error) {
     logger.error('Mark alert as read error:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
+// @desc    Acknowledge alert
+// @route   PUT /api/alerts/:id/acknowledge
+// @access  Private
+export const acknowledgeAlert = async (req: Request, res: Response) => {
+  try {
+    const alert = await Alert.findById(req.params.id);
+    if (!alert) {
+      return res.status(404).json({ message: 'Alert not found' });
+    }
+
+    alert.isRead = true;
+    alert.acknowledged = true;
+    alert.updatedBy = req.user?._id;
+    const updatedAlert = await alert.save();
+    res.json(serializeAlert(updatedAlert));
+  } catch (error) {
+    logger.error('Acknowledge alert error:', error);
     res.status(500).json({ message: 'Internal server error' });
   }
 };

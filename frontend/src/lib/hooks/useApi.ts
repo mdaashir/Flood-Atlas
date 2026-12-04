@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { get, post, put } from '../api/apiClient';
+import { get, post, put, del } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
 import { USE_MOCK_API } from '../utils/dataMode';
@@ -180,7 +180,7 @@ export function useDeleteAlert() {
     if (USE_MOCK_API) {
       return mockApi.deleteAlert(id).then(() => ({ id }));
     }
-    return put<{ id: string }>(`/alerts/${id}`, {});
+    return del<{ id: string }>(`/alerts/${id}`);
   }, false);
 }
 
