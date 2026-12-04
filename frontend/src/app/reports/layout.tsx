@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import MainLayout from '@/components/layout/MainLayout';
+import ProtectedRoute from '@/components/layout/ProtectedRoute';
 
 export default function ReportsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <MainLayout>{children}</MainLayout>;
-} 
+  return <ProtectedRoute>{children}</ProtectedRoute>;
+}
