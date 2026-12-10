@@ -23,45 +23,30 @@ describe('useApi hooks (mock mode)', () => {
   it('useUsers returns mock users', async () => {
     const expected = await mockApi.getUsers();
     const { result } = renderHook(() => useUsers());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
     expect(result.current.data).toEqual(expected);
   });
 
   it('useFloodRiskZones returns mock flood risk zones', async () => {
     const expected = await mockApi.getFloodRiskZones();
     const { result } = renderHook(() => useFloodRiskZones());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
     expect(result.current.data).toEqual(expected);
   });
 
   it('useResources returns mock resources', async () => {
     const expected = await mockApi.getResources();
     const { result } = renderHook(() => useResources());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
     expect(result.current.data).toEqual(expected);
   });
 
   it('useAlerts returns mock alerts', async () => {
     const expected = await mockApi.getAlerts();
     const { result } = renderHook(() => useAlerts());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
     expect(result.current.data).toEqual(expected);
   });
 
   it('useStatsSummary returns mock stats', async () => {
     const expected = await mockApi.getStatsSummary();
     const { result } = renderHook(() => useStatsSummary());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
     expect(result.current.data).toEqual(expected);
   });
 
