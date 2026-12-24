@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { get, post, put, del } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
@@ -33,8 +33,9 @@ interface ApiHook<T, P extends unknown[]> {
 /**
  * Custom hook for API calls
  * @param apiFunction The API function to call
- * @param immediate Whether to call the API function immediately
- * @param initialParams Initial parameters for the API function
+ * @param immediate Whether to call the API function on mount. Only these reads are retried;
+ *   writes run once so a lost response cannot create duplicate records.
+ * @param initialParams Parameters for the immediate call; changing their values refetches
  * @returns Object with data, loading, error, execute and refresh functions
  */
 export function useApi<T, P extends unknown[]>(
@@ -48,20 +49,29 @@ export function useApi<T, P extends unknown[]>(
     error: null,
   });
 
-  const [params, setParams] = useState<P | undefined>(initialParams);
   const [refreshFlag, setRefreshFlag] = useState<boolean>(false);
+
+  // Callers pass a new function on every render, so keep it in a ref. Depending on it
+  // directly would change `execute` each render and refetch in an endless loop.
+  const apiRef = useRef(apiFunction);
+  const paramsRef = useRef(initialParams);
+  const paramsKey = JSON.stringify(initialParams ?? []);
+
+  useEffect(() => {
+    apiRef.current = apiFunction;
+  });
 
   const execute = useCallback(
     async (...executeParams: P): Promise<T> => {
       let lastError: Error | null = null;
-      const maxRetries = 3;
+      const maxRetries = immediate ? 3 : 0;
       const retryDelays = [1000, 2000, 4000]; // ms
 
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
           setState(prev => ({ ...prev, loading: true, error: null }));
-          setParams(executeParams);
-          const data = await apiFunction(...executeParams);
+          paramsRef.current = executeParams;
+          const data = await apiRef.current(...executeParams);
           setState({ data, loading: false, error: null });
           return data;
         } catch (error) {
@@ -74,8 +84,13 @@ export function useApi<T, P extends unknown[]>(
       setState({ data: null, loading: false, error: lastError });
       throw lastError;
     },
-    [apiFunction]
+    [immediate]
   );
+
+  useEffect(() => {
+    paramsRef.current = initialParams;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- compared by value, not identity
+  }, [paramsKey]);
 
   const refresh = useCallback(() => {
     setRefreshFlag(prev => !prev);
@@ -83,11 +98,11 @@ export function useApi<T, P extends unknown[]>(
 
   useEffect(() => {
     if (immediate) {
-      execute(...((params ?? []) as P)).catch(() => {
+      execute(...((paramsRef.current ?? []) as P)).catch(() => {
         // Error is already handled in execute
       });
     }
-  }, [execute, immediate, params, refreshFlag]);
+  }, [execute, immediate, paramsKey, refreshFlag]);
 
   return { ...state, execute, refresh };
 }
@@ -104,12 +119,12 @@ export function useUsers() {
 }
 
 export function useUserById(id: string) {
-  return useApi(() => {
+  return useApi((userId: string) => {
     if (USE_MOCK_API) {
-      return mockApi.getUserById(id);
+      return mockApi.getUserById(userId);
     }
-    return get<User>(`/users/${id}`);
-  });
+    return get<User>(`/users/${userId}`);
+  }, true, [id]);
 }
 
 export function useFloodRiskZones() {
