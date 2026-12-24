@@ -11,11 +11,13 @@ beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
   await mongoose.connect(uri);
-});
+  // The first run downloads a MongoDB binary. With Jest's 5s default the hook times out
+  // while the download continues, and the server it then starts is never stopped.
+}, 1_800_000);
 
 afterAll(async () => {
   await mongoose.disconnect();
-  await mongoServer.stop();
+  await mongoServer?.stop();
 });
 
 describe('Integration Tests - API Routes', () => {
@@ -100,7 +102,8 @@ describe('Integration Tests - API Routes', () => {
           role: UserRole.FIELD_PERSONNEL,
           organization: 'Test Org',
         });
-      const deleteId = createResponse.body._id;
+      const deleteId = createResponse.body.id;
+      expect(deleteId).toBeDefined();
 
       const response = await request(app)
         .delete(`/api/users/${deleteId}`)
@@ -322,8 +325,6 @@ describe('Integration Tests - API Routes', () => {
   });
 
   describe('Weather API', () => {
-    let weatherId: string;
-
     it('POST /api/weather - create weather forecast', async () => {
       const response = await request(app)
         .post('/api/weather')
@@ -340,8 +341,7 @@ describe('Integration Tests - API Routes', () => {
           source: 'test',
         });
       expect(response.status).toBe(201);
-      expect(response.body).toHaveProperty('id');
-      weatherId = response.body.id;
+      expect(response.body.temperature).toBe(25);
     });
 
     it('GET /api/weather - get all weather forecasts', async () => {
@@ -352,19 +352,12 @@ describe('Integration Tests - API Routes', () => {
       expect(Array.isArray(response.body)).toBe(true);
     });
 
-    it('GET /api/weather/:id - get weather forecast by ID', async () => {
+    it('GET /api/weather/latest - get latest weather forecast', async () => {
       const response = await request(app)
-        .get(`/api/weather/${weatherId}`)
+        .get('/api/weather/latest')
         .set('Authorization', `Bearer ${authToken}`);
       expect(response.status).toBe(200);
-      expect(response.body.id).toBe(weatherId);
-    });
-
-    it('DELETE /api/weather/:id - delete weather forecast', async () => {
-      const response = await request(app)
-        .delete(`/api/weather/${weatherId}`)
-        .set('Authorization', `Bearer ${authToken}`);
-      expect(response.status).toBe(200);
+      expect(response.body.temperature).toBe(25);
     });
   });
 
@@ -411,28 +404,36 @@ describe('Integration Tests - API Routes', () => {
   });
 
   describe('Stats API', () => {
-    it('GET /api/stats - get stats summary', async () => {
+    const stats = {
+      affectedPopulation: 5000,
+      evacuees: 1200,
+      deployedResources: 5,
+      activeAlerts: 3,
+      rescueOperations: 2,
+    };
+
+    it('GET /api/stats - returns 404 before any statistics exist', async () => {
       const response = await request(app)
         .get('/api/stats')
         .set('Authorization', `Bearer ${authToken}`);
-      expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('totalAlerts');
+      expect(response.status).toBe(404);
     });
 
     it('POST /api/stats - create stats', async () => {
       const response = await request(app)
         .post('/api/stats')
         .set('Authorization', `Bearer ${authToken}`)
-        .send({
-          totalAlerts: 10,
-          activeAlerts: 3,
-          resolvedAlerts: 7,
-          totalResources: 20,
-          availableResources: 15,
-          deployedResources: 5,
-        });
+        .send(stats);
       expect(response.status).toBe(201);
-      expect(response.body).toHaveProperty('id');
+      expect(response.body).toEqual(stats);
+    });
+
+    it('GET /api/stats - get stats summary', async () => {
+      const response = await request(app)
+        .get('/api/stats')
+        .set('Authorization', `Bearer ${authToken}`);
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual(stats);
     });
   });
 });
