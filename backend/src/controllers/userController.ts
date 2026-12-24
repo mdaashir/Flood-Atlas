@@ -1,12 +1,13 @@
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../utils/jwtSecret';
 import User, { IUser } from '../models/User';
 import { UserRole } from '../types/enums';
 import { logger } from '../utils/logger';
 
 // Generate JWT token
 const generateToken = (id: string): string => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'default_secret', {
+  return jwt.sign({ id }, getJwtSecret(), {
     expiresIn: '30d',
   });
 };

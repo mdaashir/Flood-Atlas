@@ -39,6 +39,14 @@ Frontend build variables (`NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_USE_MOCK_API`) 
 
 ## Running in Production Mode
 
+The production stack requires a `JWT_SECRET` and has no default: Compose stops with an error until it is set. Put it in a `.env` file at the repository root (ignored by Git) or export it in your shell. Generate a value with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+The development and seed stacks use a fixed, publicly known secret, so do not expose them outside your machine.
+
 To build and start all services in production mode:
 
 ```bash
