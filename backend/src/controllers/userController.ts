@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import User, { IUser } from '../models/User';
 import { UserRole } from '../types/enums';
 import { logger } from '../utils/logger';
+import { serializeUser } from '../utils/serializers';
 
 // Generate JWT token
 const generateToken = (id: string): string => {
@@ -36,14 +37,7 @@ export const createUser = async (req: Request, res: Response) => {
     });
 
     if (user) {
-      res.status(201).json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        organization: user.organization,
-        phone: user.phone,
-      });
+      res.status(201).json(serializeUser(user));
     } else {
       res.status(400).json({ message: 'Invalid user data' });
     }
@@ -82,15 +76,7 @@ export const loginUser = async (req: Request, res: Response) => {
     // Generate token
     const token = generateToken(user._id.toString());
 
-    res.json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      organization: user.organization,
-      phone: user.phone,
-      token,
-    });
+    res.json({ ...serializeUser(user), token });
   } catch (error) {
     logger.error('Login error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -105,14 +91,7 @@ export const getCurrentUser = async (req: Request, res: Response) => {
     const user = await User.findById(req.user._id);
 
     if (user) {
-      res.json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        organization: user.organization,
-        phone: user.phone,
-      });
+      res.json(serializeUser(user));
     } else {
       res.status(404).json({ message: 'User not found' });
     }
@@ -128,7 +107,7 @@ export const getCurrentUser = async (req: Request, res: Response) => {
 export const getUsers = async (req: Request, res: Response) => {
   try {
     const users = await User.find({});
-    res.json(users);
+    res.json(users.map(serializeUser));
   } catch (error) {
     logger.error('Get users error:', error);
     res.status(500).json({ message: 'Internal server error' });
@@ -143,7 +122,7 @@ export const getUserById = async (req: Request, res: Response) => {
     const user = await User.findById(req.params.id);
 
     if (user) {
-      res.json(user);
+      res.json(serializeUser(user));
     } else {
       res.status(404).json({ message: 'User not found' });
     }
@@ -176,14 +155,7 @@ export const updateUser = async (req: Request, res: Response) => {
 
     const updatedUser = await user.save();
 
-    res.json({
-      _id: updatedUser._id,
-      name: updatedUser.name,
-      email: updatedUser.email,
-      role: updatedUser.role,
-      organization: updatedUser.organization,
-      phone: updatedUser.phone,
-    });
+    res.json(serializeUser(updatedUser));
   } catch (error) {
     logger.error('Update user error:', error);
     res.status(500).json({ message: 'Internal server error' });

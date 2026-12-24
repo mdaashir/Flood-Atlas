@@ -6,12 +6,28 @@ import {
   serializeFloodRiskZone,
   serializeWeatherForecast,
   serializeStats,
+  serializeUser,
 } from './utils/serializers';
 
 const oid = '507f1f77bcf86cd799439011';
 const createdAt = new Date('2026-01-02T03:04:05.000Z');
 
 describe('API payload serializers', () => {
+  it('maps a user to the frontend contract without the password', () => {
+    const user = {
+      name: 'Admin User',
+      email: 'admin@example.com',
+      role: 'admin',
+      organization: 'Emergency Management Agency',
+    };
+
+    expect(serializeUser({ _id: oid, password: 'hash', ...user })).toStrictEqual({
+      id: oid,
+      ...user,
+      phone: undefined,
+    });
+  });
+
   it('maps an alert to the frontend contract', () => {
     const result = serializeAlert({
       _id: oid,

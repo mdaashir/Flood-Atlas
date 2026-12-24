@@ -555,7 +555,7 @@ export const mockApi = {
     // Check credentials (for demo purposes)
     if (email === 'admin@example.com' && password === 'password123') {
       return {
-        _id: 'admin-user-id',
+        id: 'admin-user-id',
         name: 'Admin User',
         email: 'admin@example.com',
         role: 'admin',
@@ -564,7 +564,7 @@ export const mockApi = {
       };
     } else if (email === 'command@example.com' && password === 'password123') {
       return {
-        _id: 'command-user-id',
+        id: 'command-user-id',
         name: 'Command Center User',
         email: 'command@example.com',
         role: 'command_center',
@@ -573,7 +573,7 @@ export const mockApi = {
       };
     } else if (email === 'field@example.com' && password === 'password123') {
       return {
-        _id: 'field-user-id',
+        id: 'field-user-id',
         name: 'Field Personnel',
         email: 'field@example.com',
         role: 'field_personnel',
