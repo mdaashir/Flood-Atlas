@@ -30,6 +30,8 @@ export default function AlertsList({ alerts, isLoading = false }: AlertsListProp
     switch (severity) {
       case AlertSeverity.CRITICAL:
         return <Badge variant="danger">Critical</Badge>;
+      case AlertSeverity.DANGER:
+        return <Badge variant="danger">Danger</Badge>;
       case AlertSeverity.WARNING:
         return <Badge variant="warning">Warning</Badge>;
       case AlertSeverity.INFO:
