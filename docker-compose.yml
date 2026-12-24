@@ -30,7 +30,7 @@ services:
       - NODE_ENV=production
       - PORT=5000
       - MONGODB_URI=mongodb://mongodb:27017/flood-emergency
-      - JWT_SECRET=your_jwt_secret_key_change_in_production
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in your shell or in a .env file beside docker-compose.yml}
       - JWT_EXPIRE=30d
     volumes:
       - ./backend/logs:/app/logs

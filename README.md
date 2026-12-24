@@ -76,7 +76,8 @@ cd ..
 For the backend (copy `backend/backend.env.example` to `backend/.env`):
 ```bash
 cp backend/backend.env.example backend/.env
-# Edit backend/.env with your configuration
+# Edit backend/.env with your configuration.
+# JWT_SECRET is required: the backend will not start while it is empty.
 ```
 
 For the frontend (copy `frontend/frontend.env.example` to `frontend/.env.local`):

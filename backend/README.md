@@ -54,7 +54,10 @@ yarn install
 cp backend.env.example .env
 ```
 
-5. Update the .env file with your configuration
+5. Update the .env file with your configuration. `JWT_SECRET` is required and has no default: the server exits at startup without it. Generate one with:
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 6. Start the development server
 ```bash

@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { logger } from '../utils/logger';
+import { getJwtSecret } from '../utils/jwtSecret';
 
 // Extend Express Request type to include user
 declare global {
@@ -27,7 +28,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
     }
 
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'default_secret') as { id: string };
+      const decoded = jwt.verify(token, getJwtSecret()) as { id: string };
       const user = await User.findById(decoded.id).select('-password');
 
       if (!user) {
