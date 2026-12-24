@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import bcrypt from 'bcryptjs';
 import User from '../models/User';
 import FloodRiskZone from '../models/FloodRiskZone';
 import Infrastructure from '../models/Infrastructure';
@@ -39,7 +38,7 @@ async function seedDatabase() {
     const adminUser = await User.create({
       name: 'Admin User',
       email: 'admin@example.com',
-      password: await bcrypt.hash('password123', 10),
+      password: 'password123', // hashed by the User model
       role: UserRole.ADMIN,
       organization: 'Emergency Management Agency',
     });
@@ -48,7 +47,7 @@ async function seedDatabase() {
     const commandUser = await User.create({
       name: 'Command Center User',
       email: 'command@example.com',
-      password: await bcrypt.hash('password123', 10),
+      password: 'password123', // hashed by the User model
       role: UserRole.COMMAND_CENTER,
       organization: 'Emergency Management Agency',
     });
@@ -57,7 +56,7 @@ async function seedDatabase() {
     const fieldUser = await User.create({
       name: 'Field Personnel',
       email: 'field@example.com',
-      password: await bcrypt.hash('password123', 10),
+      password: 'password123', // hashed by the User model
       role: UserRole.FIELD_PERSONNEL,
       organization: 'Emergency Response Team',
       phone: '555-123-4567',
@@ -67,7 +66,7 @@ async function seedDatabase() {
     const seniorUser = await User.create({
       name: 'Senior Official',
       email: 'senior@example.com',
-      password: await bcrypt.hash('password123', 10),
+      password: 'password123', // hashed by the User model
       role: UserRole.SENIOR_OFFICIAL,
       organization: 'District Government',
     });
