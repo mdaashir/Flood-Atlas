@@ -1,75 +1,71 @@
-import { renderHook, act } from '@testing-library/react';
-import { useUsers, useFloodRiskZones, useResources, useAlerts, useStatsSummary, useMarkAlertAsRead } from './useApi';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { useAlerts, useApi, useMarkAlertAsRead, useUserById } from './useApi';
 import { mockApi } from '../api/mockApi';
 
-// Mock the API client so live-mode calls don't attempt real HTTP requests
-jest.mock('../api/apiClient', () => ({
-  get: jest.fn(),
-  post: jest.fn(),
-  put: jest.fn(),
-  del: jest.fn(),
-}));
-
-// Mock the data-mode switch so tests control mock vs live behavior
 jest.mock('../utils/dataMode', () => ({
   USE_MOCK_API: true,
 }));
 
-describe('useApi hooks (mock mode)', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+/** Long enough for a render/effect loop to fire many extra calls. */
+const settle = () => act(() => new Promise<void>(resolve => setTimeout(resolve, 100)));
+
+describe('useApi', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
-  it('useUsers returns mock users', async () => {
-    const expected = await mockApi.getUsers();
-    const { result } = renderHook(() => useUsers());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
-    expect(result.current.data).toEqual(expected);
-  });
-
-  it('useFloodRiskZones returns mock flood risk zones', async () => {
-    const expected = await mockApi.getFloodRiskZones();
-    const { result } = renderHook(() => useFloodRiskZones());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
-    expect(result.current.data).toEqual(expected);
-  });
-
-  it('useResources returns mock resources', async () => {
-    const expected = await mockApi.getResources();
-    const { result } = renderHook(() => useResources());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
-    expect(result.current.data).toEqual(expected);
-  });
-
-  it('useAlerts returns mock alerts', async () => {
-    const expected = await mockApi.getAlerts();
+  it('loads once on mount, even though the caller passes a new function each render', async () => {
+    const getAlerts = jest.spyOn(mockApi, 'getAlerts');
     const { result } = renderHook(() => useAlerts());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
-    expect(result.current.data).toEqual(expected);
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await settle();
+
+    expect(result.current.data).not.toBeNull();
+    expect(getAlerts).toHaveBeenCalledTimes(1);
   });
 
-  it('useStatsSummary returns mock stats', async () => {
-    const expected = await mockApi.getStatsSummary();
-    const { result } = renderHook(() => useStatsSummary());
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 600));
-    });
-    expect(result.current.data).toEqual(expected);
+  it('loads once more for each refresh', async () => {
+    const read = jest.fn().mockResolvedValue('ok');
+    const { result } = renderHook(() => useApi(() => read()));
+    await waitFor(() => expect(result.current.data).toBe('ok'));
+
+    act(() => result.current.refresh());
+    await settle();
+
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
-  it('useMarkAlertAsRead calls mockApi.markAlertAsRead', async () => {
+  it('refetches when the requested id changes', async () => {
+    const getUserById = jest.spyOn(mockApi, 'getUserById');
+    const { rerender } = renderHook(({ id }) => useUserById(id), { initialProps: { id: '1' } });
+    await settle();
+    rerender({ id: '2' });
+    await settle();
+
+    expect(getUserById.mock.calls).toEqual([['1'], ['2']]);
+  });
+
+  it('retries a failing read three times before reporting the error', async () => {
+    jest.useFakeTimers();
+    const read = jest.fn().mockRejectedValue(new Error('offline'));
+    const { result } = renderHook(() => useApi(() => read()));
+
+    await act(() => jest.advanceTimersByTimeAsync(7000));
+
+    expect(read).toHaveBeenCalledTimes(4);
+    expect(result.current.error?.message).toBe('offline');
+  });
+
+  it('runs a failing write only once', async () => {
+    const markAsRead = jest.spyOn(mockApi, 'markAlertAsRead').mockRejectedValue(new Error('offline'));
     const { result } = renderHook(() => useMarkAlertAsRead());
+
     await act(async () => {
-      await result.current.execute('alert-1');
+      await expect(result.current.execute('alert-1')).rejects.toThrow('offline');
     });
-    expect(mockApi.markAlertAsRead).toHaveBeenCalledWith('alert-1');
+
+    expect(markAsRead).toHaveBeenCalledTimes(1);
   });
 });

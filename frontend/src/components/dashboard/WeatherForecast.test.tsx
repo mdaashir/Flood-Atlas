@@ -5,10 +5,10 @@ import { WeatherForecast as WeatherForecastType } from '@/types';
 
 // Mock Chart.js Line component to avoid canvas dependency in jsdom
 jest.mock('react-chartjs-2', () => ({
-  Line: ({ data }: any) => (
+  Line: ({ data }: { data: { labels: string[]; datasets: { label: string }[] } }) => (
     <div data-testid="mock-line-chart">
       <span data-testid="chart-labels">{data.labels.join(',')}</span>
-      <span data-testid="chart-datasets">{data.datasets.map((d: any) => d.label).join(',')}</span>
+      <span data-testid="chart-datasets">{data.datasets.map(d => d.label).join(',')}</span>
     </div>
   ),
 }));

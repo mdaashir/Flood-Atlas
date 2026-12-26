@@ -67,6 +67,19 @@ export interface SerializedCoordinates {
   lng: number;
 }
 
+export const serializeUser = (input: unknown) => {
+  const doc = asRecord(input);
+  return {
+    // Read `_id` directly: a hydrated document's `id` getter is not an own property.
+    id: toId(doc),
+    name: doc.name,
+    email: doc.email,
+    role: doc.role,
+    organization: doc.organization,
+    phone: doc.phone,
+  };
+};
+
 export const serializeInfrastructure = (input: unknown) => {
   const doc = asRecord(input);
   return {

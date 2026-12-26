@@ -82,6 +82,14 @@ npm start
 yarn start
 ```
 
+### Testing
+
+```bash
+npm test
+```
+
+The integration tests start a temporary in-memory MongoDB, so no database server is needed. The first run downloads a MongoDB binary and can take several minutes.
+
 ## API Documentation
 
 The running backend mounts all route modules: health, users, flood zones, infrastructure, resources, alerts, weather forecasts, reports, and statistics. Requests to mounted routes require authentication (JWT Bearer token) unless documented as public.

@@ -57,4 +57,9 @@ describe('AlertsList', () => {
     render(<AlertsList alerts={mockAlerts} />);
     expect(screen.getAllByText(/\d{1,2}:\d{2}/).length).toBeGreaterThan(0);
   });
+
+  it('labels a danger alert', () => {
+    render(<AlertsList alerts={[{ ...mockAlerts[0], severity: AlertSeverity.DANGER }]} />);
+    expect(screen.getByText('Danger')).toBeTruthy();
+  });
 });
