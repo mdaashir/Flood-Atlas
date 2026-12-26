@@ -19,6 +19,16 @@ The project includes several Docker-related files:
 - `docker-compose.dev.yml` - Development environment configuration
 - `docker-compose.seed.yml` - Database seeding configuration
 
+All four Dockerfiles use `node:26-alpine`. The frontend cannot be built on Node older than 20.9.
+
+Compose does not rebuild an image that already exists. After the Node version changes, rebuild the stack you use and replace the `node_modules` volumes built by the old version:
+
+```bash
+docker compose -f <compose-file> up -d --build --renew-anon-volumes
+```
+
+The databases live in named volumes, which this command keeps.
+
 ## Environment Variables
 
 Before running the Docker containers, make sure to set up your environment variables:
