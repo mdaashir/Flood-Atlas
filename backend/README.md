@@ -26,7 +26,7 @@ This is the backend server for the Flood Emergency Management System, providing 
 
 ### Prerequisites
 
-- Node.js 18.0.0 or later
+- Node.js 22 or later (the Docker images use Node 26)
 - MongoDB 5.0 or later
 - npm or yarn
 
