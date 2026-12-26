@@ -8,10 +8,12 @@ import {
   loginUser,
   getCurrentUser
 } from '../controllers/userController';
-import { authenticate } from '../middleware/authMiddleware';
+import { authenticate, authorize } from '../middleware/authMiddleware';
 import { validateUserCreate, validateUserUpdate } from '../middleware/validationMiddleware';
+import { UserRole } from '../types/enums';
 
 const router = express.Router();
+const adminOnly = authorize(UserRole.ADMIN);
 
 // Public routes
 router.post('/login', loginUser);
@@ -20,15 +22,15 @@ router.post('/login', loginUser);
 router.use(authenticate);
 
 router.route('/')
-  .get(getUsers)
-  .post(validateUserCreate, createUser);
+  .get(adminOnly, getUsers)
+  .post(adminOnly, validateUserCreate, createUser);
 
 router.route('/me')
   .get(getCurrentUser);
 
 router.route('/:id')
-  .get(getUserById)
-  .put(validateUserUpdate, updateUser)
-  .delete(deleteUser);
+  .get(adminOnly, getUserById)
+  .put(adminOnly, validateUserUpdate, updateUser)
+  .delete(adminOnly, deleteUser);
 
 export default router; 
