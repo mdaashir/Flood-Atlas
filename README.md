@@ -34,7 +34,7 @@ A comprehensive web-based emergency management application for flood risk assess
 
 ### Prerequisites
 
-- Node.js 18.0.0 or later
+- Node.js 22 or later (the Docker images use Node 26)
 - MongoDB 5.0 or later (for backend)
 - npm or yarn
 - Docker and Docker Compose (optional, for containerized setup)
