@@ -107,6 +107,8 @@ Response payloads are mapped to the frontend contract by `backend/src/utils/seri
 
 ### Users
 
+Every other role gets `403` on the admin-only routes, including for its own account. Use `/api/users/me` to read your own profile; there is no self-service update route.
+
 - `GET /api/users` - Get all users (Admin only)
 - `GET /api/users/me` - Get current user profile
 - `GET /api/users/:id` - Get user by ID (Admin only)
