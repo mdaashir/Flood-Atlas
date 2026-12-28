@@ -161,6 +161,14 @@ export default function ResourcesPage() {
                     </div>
                   </li>
                 ))
+              ) : resourcesError ? (
+                <li role="status" className="px-4 py-10 sm:px-6 text-center">
+                  <TruckIcon className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">Resources unavailable</h3>
+                  <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Could not load resources from the API. This is not the same as there being no resources.
+                  </p>
+                </li>
               ) : filteredResources.length === 0 ? (
                 <li className="px-4 py-10 sm:px-6 text-center">
                   <TruckIcon className="mx-auto h-12 w-12 text-gray-400" />

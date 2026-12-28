@@ -19,7 +19,7 @@ export default function DataModeNotice() {
       role="status"
       className="border-b border-green-300 bg-green-50 px-4 py-2 text-center text-sm font-medium text-green-950 dark:border-green-700 dark:bg-green-950 dark:text-green-100"
     >
-      Live API mode — connected to backend.
+      Live API mode — data is requested from the configured API, not sample data.
     </div>
   );
 }

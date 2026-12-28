@@ -29,9 +29,11 @@ ChartJS.register(
 interface WeatherForecastProps {
   forecasts: WeatherForecastType[];
   isLoading?: boolean;
+  /** The request failed; an empty list does not mean there is no forecast. */
+  isUnavailable?: boolean;
 }
 
-export default function WeatherForecast({ forecasts, isLoading = false }: WeatherForecastProps) {
+export default function WeatherForecast({ forecasts, isLoading = false, isUnavailable = false }: WeatherForecastProps) {
   // Format time for display
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -91,6 +93,30 @@ export default function WeatherForecast({ forecasts, isLoading = false }: Weathe
       },
     },
   };
+
+  if (isUnavailable) {
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div className="border-b border-gray-200 dark:border-gray-700 pb-4">
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white">Weather Forecast</h3>
+        </div>
+        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+          Weather forecast unavailable — could not load from the API.
+        </p>
+      </div>
+    );
+  }
+
+  if (!isLoading && forecasts.length === 0) {
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+        <div className="border-b border-gray-200 dark:border-gray-700 pb-4">
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white">Weather Forecast</h3>
+        </div>
+        <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">No forecast data available.</p>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

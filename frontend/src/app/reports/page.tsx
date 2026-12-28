@@ -306,6 +306,14 @@ export default function ReportsPage() {
                     </div>
                   </li>
                 ))
+              ) : reportsError ? (
+                <li role="status" className="px-4 py-10 sm:px-6 text-center">
+                  <DocumentTextIcon className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">Reports unavailable</h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Could not load reports from the API. This is not the same as there being no reports.
+                  </p>
+                </li>
               ) : filteredReports.length === 0 ? (
                 <li className="px-4 py-10 sm:px-6 text-center">
                   <DocumentTextIcon className="mx-auto h-12 w-12 text-gray-400" />

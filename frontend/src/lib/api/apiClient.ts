@@ -66,5 +66,13 @@ export const del = async <T>(url: string, config?: AxiosRequestConfig): Promise<
   return response.data;
 };
 
+/**
+ * HTTP status of a failed request, when the server answered at all.
+ * Network errors and timeouts have no status.
+ */
+export const getErrorStatus = (error: unknown): number | undefined => {
+  return axios.isAxiosError(error) ? error.response?.status : undefined;
+};
+
 // Export the API client
 export default apiClient; 

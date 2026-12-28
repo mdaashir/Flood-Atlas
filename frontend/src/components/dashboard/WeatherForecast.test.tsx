@@ -61,4 +61,15 @@ describe('WeatherForecast', () => {
     const { getByText } = render(<WeatherForecast forecasts={mockForecasts} isLoading />);
     getByText('Weather Forecast');
   });
+
+  it('reports unavailable instead of empty when the request failed', () => {
+    render(<WeatherForecast forecasts={[]} isUnavailable />);
+    screen.getByText(/Weather forecast unavailable/);
+    expect(screen.queryByText('No forecast data available.')).not.toBeInTheDocument();
+  });
+
+  it('shows an empty state when the API has no forecasts', () => {
+    render(<WeatherForecast forecasts={[]} />);
+    screen.getByText('No forecast data available.');
+  });
 });

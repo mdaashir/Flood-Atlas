@@ -162,6 +162,7 @@ export default function AlertsPage() {
   const unreadCount = alerts ? alerts.filter(alert => !alert.isRead).length : 0;
   const unacknowledgedCount = alerts ? alerts.filter(alert => !alert.acknowledged).length : 0;
   const selectedCount = selectedAlerts.size;
+  const isUnavailable = Boolean(alertsError);
 
   return (
     <div className="py-6">
@@ -170,8 +171,11 @@ export default function AlertsPage() {
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">Alerts</h1>
             <p className="mt-1 text-sm text-gray-500">
-              {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'} |
-              {unacknowledgedCount > 0 ? `${unacknowledgedCount} unacknowledged` : 'All acknowledged'}
+              {alertsError
+                ? 'Unavailable — alerts could not be loaded'
+                : alertsLoading
+                  ? 'Loading alerts...'
+                  : `${unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'} | ${unacknowledgedCount > 0 ? `${unacknowledgedCount} unacknowledged` : 'All acknowledged'}`}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -232,9 +236,11 @@ export default function AlertsPage() {
                 Select
               </Button>
             )}
-            <Badge variant="danger" className="ml-2">
-              {unreadCount} unread
-            </Badge>
+            {!isUnavailable && (
+              <Badge variant="danger" className="ml-2">
+                {unreadCount} unread
+              </Badge>
+            )}
           </div>
         </div>
         {alertsError && (
@@ -300,6 +306,14 @@ export default function AlertsPage() {
                     </div>
                   </div>
                 ))
+              ) : alertsError ? (
+                <div role="status" className="text-center py-10">
+                  <BellAlertIcon className="mx-auto h-12 w-12 text-gray-400" />
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">Alerts unavailable</h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Could not load alerts from the API. This is not the same as there being no alerts.
+                  </p>
+                </div>
               ) : filteredAlerts.length === 0 ? (
                 <div className="text-center py-10">
                   <BellAlertIcon className="mx-auto h-12 w-12 text-gray-400" />
