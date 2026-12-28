@@ -8,9 +8,11 @@ import Badge from '@/components/ui/Badge';
 interface AlertsListProps {
   alerts: Alert[];
   isLoading?: boolean;
+  /** The request failed; an empty list does not mean there are no alerts. */
+  isUnavailable?: boolean;
 }
 
-export default function AlertsList({ alerts, isLoading = false }: AlertsListProps) {
+export default function AlertsList({ alerts, isLoading = false, isUnavailable = false }: AlertsListProps) {
   const getAlertIcon = (severity: AlertSeverity) => {
     switch (severity) {
       case AlertSeverity.CRITICAL:
@@ -88,7 +90,11 @@ export default function AlertsList({ alerts, isLoading = false }: AlertsListProp
         <h3 className="text-lg font-medium text-gray-900 dark:text-white">Recent Alerts</h3>
       </div>
       <div className="p-4">
-        {alerts.length === 0 ? (
+        {isUnavailable ? (
+          <p className="text-gray-500 dark:text-gray-400 text-center py-4">
+            Alerts unavailable — could not load from the API.
+          </p>
+        ) : alerts.length === 0 ? (
           <p className="text-gray-500 dark:text-gray-400 text-center py-4">No alerts at this time</p>
         ) : (
           <ul className="space-y-3">

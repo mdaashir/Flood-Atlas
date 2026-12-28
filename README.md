@@ -208,6 +208,22 @@ The application provides different views and functionalities based on user roles
 - **Command Center Operators**: Comprehensive dashboard for monitoring and coordinating response
 - **Senior Officials**: High-level overview and decision-making tools
 
+### Data mode and unavailable data
+
+Data comes either from the configured API (live mode, the default) or from explicit sample data when `NEXT_PUBLIC_USE_MOCK_API=true`; the banner at the top of each page says which. The banner describes the configured mode only. It does not check whether the API is reachable.
+
+A failed request is shown as unavailable, never as zero or as a true empty state:
+
+- Dashboard cards read "Unavailable", and the weather and recent alerts panels say they could not load.
+- Alerts, resources and reports pages show an error bar and a "could not be loaded" message in place of the list.
+- When the server answers that there are no statistics recorded yet, the dashboard says so instead of showing zeros. An empty list that loaded successfully reads as empty.
+
+Live-mode data is whatever the configured database holds. Seeded records (demo accounts, sample statistics, alerts and forecasts) are sample data and are not current emergency information.
+
+The frontend has Jest unit tests (`cd frontend && npm test`). There is no CI configuration in the repository, and Docker Compose stacks are not covered by automated tests.
+
+Known sample-data mismatch: seeded weather forecasts store temperatures around 70 while the dashboard labels them in °C (the values read like Fahrenheit).
+
 ## Project Structure
 
 - `/docs`: Project architecture and Docker guides (`ARCHITECTURE.md`, `DOCKER.md`)

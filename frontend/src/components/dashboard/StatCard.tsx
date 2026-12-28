@@ -1,19 +1,20 @@
 'use client';
 
 import React from 'react';
-import { 
-  ChartBarIcon, 
-  UserGroupIcon, 
-  BuildingOfficeIcon, 
-  TruckIcon, 
-  BellAlertIcon 
+import {
+  ChartBarIcon,
+  UserGroupIcon,
+  UsersIcon,
+  TruckIcon,
+  BellAlertIcon
 } from '@heroicons/react/24/outline';
 
 interface StatCardProps {
   title: string;
-  value: number;
+  /** `null` means the value is unavailable because the request failed. */
+  value: number | null;
   change?: number;
-  type: 'activeAlerts' | 'affectedPopulation' | 'affectedBuildings' | 'deployedResources';
+  type: 'activeAlerts' | 'affectedPopulation' | 'evacuees' | 'deployedResources';
   isLoading?: boolean;
 }
 
@@ -25,8 +26,8 @@ export default function StatCard({ title, value, change, type, isLoading = false
         return <BellAlertIcon className="h-6 w-6 text-red-600" />;
       case 'affectedPopulation':
         return <UserGroupIcon className="h-6 w-6 text-blue-600" />;
-      case 'affectedBuildings':
-        return <BuildingOfficeIcon className="h-6 w-6 text-amber-600" />;
+      case 'evacuees':
+        return <UsersIcon className="h-6 w-6 text-amber-600" />;
       case 'deployedResources':
         return <TruckIcon className="h-6 w-6 text-green-600" />;
       default:
@@ -60,13 +61,19 @@ export default function StatCard({ title, value, change, type, isLoading = false
         <h3 className="ml-4 text-sm font-medium text-gray-500 dark:text-gray-400">{title}</h3>
       </div>
       <div className="mt-2 flex items-baseline">
-        <p className="text-2xl font-semibold text-gray-900 dark:text-white">
-          {formatNumber(value)}
-        </p>
-        {change !== undefined && (
-          <p className={`ml-2 text-sm ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-            {change >= 0 ? '+' : ''}{change}%
-          </p>
+        {value === null ? (
+          <p className="text-2xl font-semibold text-gray-500 dark:text-gray-400">Unavailable</p>
+        ) : (
+          <>
+            <p className="text-2xl font-semibold text-gray-900 dark:text-white">
+              {formatNumber(value)}
+            </p>
+            {change !== undefined && (
+              <p className={`ml-2 text-sm ${change >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                {change >= 0 ? '+' : ''}{change}%
+              </p>
+            )}
+          </>
         )}
       </div>
     </div>

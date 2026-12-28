@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { get, post, put, del } from '../api/apiClient';
+import { get, post, put, del, getErrorStatus } from '../api/apiClient';
 import { mockApi } from '../api/mockApi';
 
 import { USE_MOCK_API } from '../utils/dataMode';
@@ -235,11 +235,18 @@ export function useUpdateReportStatus() {
   }, false);
 }
 
+/**
+ * Statistics summary. Returns null when the server answers 404 ("No statistics found":
+ * the database has no record yet); any other failure stays an error.
+ */
 export function useStatsSummary() {
   return useApi(() => {
     if (USE_MOCK_API) {
       return mockApi.getStatsSummary();
     }
-    return get<StatsSummary>('/stats');
+    return get<StatsSummary | null>('/stats').catch((error: unknown) => {
+      if (getErrorStatus(error) === 404) return null;
+      throw error;
+    });
   });
 }

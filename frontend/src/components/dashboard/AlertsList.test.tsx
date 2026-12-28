@@ -46,6 +46,12 @@ describe('AlertsList', () => {
     screen.getByText('No alerts at this time');
   });
 
+  it('does not claim there are no alerts when the request failed', () => {
+    render(<AlertsList alerts={[]} isUnavailable />);
+    screen.getByText(/Alerts unavailable/);
+    expect(screen.queryByText('No alerts at this time')).not.toBeInTheDocument();
+  });
+
   it('displays alert severity badges', () => {
     render(<AlertsList alerts={mockAlerts} />);
     expect(screen.getAllByText('Critical').length).toBeGreaterThan(0);
